@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Jardin du monde</title>
 <meta name="claude:search" content="Un jardin de fleurs de 30 pays présenté comme un terminal Python : on tape ou on clique des commandes comme planter(), pluie(), quiz() ou fiche(&quot;sakura&quot;) et chaque fleur se construit caractère par caractère en art ASCII coloré sur l’écran noir. Menu discret avec ambiance jour et nuit, pluie, automne, quiz des pays, création de fleur, bouquet, sauvegarde et photo. Ressemble à une console REPL Python ou à un terminal de développeur.">
-<meta name="theme-color" content="#0d1117">
+<meta name="theme-color" content="#010409">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Jardin">
@@ -18,9 +18,11 @@
 :root{color-scheme:dark;--bg:#0d1117;--noir:#010409;--ink:#c9d1d9;--gris:#8b949e;--ligne:#30363d;
 --vert:#3fb950;--jaune:#e3b341;--bleu:#79c0ff;--violet:#d2a8ff;--rose:#ff7b72;--orange:#ffa657}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;background:var(--bg)}
-body{color:var(--ink);font:15px/1.6 "JetBrains Mono",ui-monospace,Menlo,Consolas,"Courier New",monospace;overflow-x:clip;
- padding:max(12px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+html,body{margin:0;background:var(--bg);height:100%}
+body{color:var(--ink);font:15px/1.6 "JetBrains Mono",ui-monospace,Menlo,Consolas,"Courier New",monospace;overflow:hidden}
+.app{display:flex;flex-direction:column;height:100vh;height:100dvh;max-width:1400px;margin:0 auto;background:var(--noir);
+ padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+@media(min-width:760px){body{padding:16px}.app{height:calc(100vh - 32px);height:calc(100dvh - 32px);border:1px solid var(--ligne);border-radius:12px;overflow:hidden;box-shadow:0 20px 60px #0008;padding:0}}
 button,input,select{font:inherit;color:inherit}
 .wrap{max-width:1240px;margin:0 auto}
 .k{color:var(--rose)}.f{color:var(--bleu)}.s{color:var(--jaune)}.c{color:var(--gris)}.v{color:var(--violet)}.o{color:var(--orange)}.ok{color:var(--vert)}
@@ -31,11 +33,11 @@ button,input,select{font:inherit;color:inherit}
 .titre .btn-t{margin-left:auto;min-height:34px;min-width:44px;padding:0 10px;border:1px solid var(--ligne);background:none;border-radius:6px;color:var(--gris);cursor:pointer;flex:none}
 .titre .btn-t:hover{color:var(--ink);border-color:var(--gris)}
 .ecran{padding:14px clamp(12px,2.5vw,24px)}
-h1{font-size:clamp(26px,5vw,44px);line-height:1.05;margin:4px 0 6px;color:var(--vert);font-weight:800;letter-spacing:-.02em}
+h1{position:absolute;z-index:5;left:clamp(14px,3vw,28px);top:clamp(10px,2.5vh,22px);margin:0;font-size:clamp(22px,4.2vw,40px);line-height:1.05;color:var(--vert);font-weight:800;letter-spacing:-.02em;pointer-events:none;text-shadow:0 2px 12px #000}
 h1::before{content:"$ ";color:var(--gris)}
-.banniere{margin:0;color:var(--gris)}
+h1 small{display:block;margin-top:6px;font-size:13px;font-weight:400;color:var(--gris);letter-spacing:0}
 /* scène */
-#scene{position:relative;height:min(58vh,600px);min-height:360px;margin:12px 0;border:1px dashed var(--ligne);border-radius:8px;overflow:hidden;
+#scene{position:relative;flex:1;min-height:200px;overflow:hidden;
  background:radial-gradient(ellipse at 50% 130%,#12331c 0,#071209 45%,#010409 80%);transition:background .8s}
 #scene.jour{background:linear-gradient(#0b2a4a 0,#123f5c 55%,#163a26 80%,#0f2a17 100%)}
 #ecran{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer;touch-action:manipulation}
@@ -43,7 +45,7 @@ h1::before{content:"$ ";color:var(--gris)}
  pointer-events:none;transform:translate(-50%,-100%);white-space:nowrap;font-size:13px;transition:opacity .2s}
 #vide{position:absolute;left:0;right:0;top:40%;text-align:center;color:var(--gris);padding:0 12px}
 /* console */
-#console{height:8em;overflow-y:auto;margin:0;padding:8px 10px;background:#0a0d12;border:1px solid var(--ligne);border-radius:8px;white-space:pre-wrap;font-size:14px}
+#console{height:5.2em;overflow-y:auto;margin:0;padding:8px 10px;background:#0a0d12;border:1px solid var(--ligne);border-radius:8px;white-space:pre-wrap;font-size:14px}
 #console div{min-height:1.6em}
 form#invite{display:flex;align-items:center;gap:8px;margin-top:8px;border:1px solid var(--ligne);border-radius:8px;padding:0 10px;background:#0a0d12}
 form#invite:focus-within{border-color:var(--vert)}
@@ -56,6 +58,13 @@ form#invite label{color:var(--vert);font-weight:800;flex:none}
 .cmds button:hover{border-color:var(--bleu)}
 .cmds button.go{background:var(--vert);border-color:var(--vert);color:#04140a;font-weight:800}
 .cmds button.fant{background:none;color:var(--gris);margin-left:auto}
+.dock{flex:none;border-top:1px solid var(--ligne);background:#070a0f;padding:10px clamp(12px,2.5vw,24px) 12px}
+.dock .cmds{margin-top:10px;gap:6px}
+.dock .cmds button{min-height:42px;padding:0 12px}
+.replie #console{display:none}
+.replie form#invite{margin-top:0}
+@media(max-width:600px){.dock .cmds button{padding:0 10px;font-size:13px}}
+@media(max-height:520px){#console{display:none}.dock{padding-block:6px}.dock .cmds{margin-top:6px}h1{display:none}}
 .cmds button[aria-pressed=true]{border-color:var(--vert);box-shadow:inset 0 0 0 1px var(--vert)}
 .cmds button[aria-pressed=true]::after{content:" ●";color:var(--vert)}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--jaune);outline-offset:2px}
@@ -104,28 +113,26 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 </style>
 </head>
 <body>
-<div class="wrap">
-<main class="term">
+<main class="app">
  <div class="titre"><i></i><i></i><i></i><span>python3 jardin_du_monde.py</span><button class="btn-t" data-c="menu()" aria-label="Ouvrir le menu" aria-controls="menu">≡ menu</button></div>
- <div class="ecran">
-  <h1>jardin du monde</h1>
-  <p class="banniere">30 fleurs · 30 pays · <span class="c"># tapez</span> <span class="f">aide</span>() <span class="c">ou ouvrez le menu</span></p>
   <div id="scene">
+   <h1>jardin du monde<small>30 fleurs · 30 pays · aide()</small></h1>
    <canvas id="ecran" role="img" aria-label="Le jardin, dessiné en caractères ASCII"></canvas>
    <div id="vide" hidden><span class="c"># le jardin est vide :</span> <span class="f">planter</span>()</div>
    <div id="bulle" style="opacity:0"></div>
   </div>
+ <div class="dock">
   <div id="console" aria-live="polite"></div>
   <form id="invite" autocomplete="off"><label for="cmd">&gt;&gt;&gt;</label><input id="cmd" type="text" enterkeyhint="go" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder='planter()  ·  quiz()  ·  aide()'></form>
   <div class="cmds">
    <button class="go" data-c="planter()">planter()</button>
    <button data-c="hasard()">hasard()</button>
    <button class="b-vent" data-c="vent()" aria-pressed="false">vent()</button>
-   <button class="fant" data-c="menu()">menu()</button>
+   <button data-c="quiz()">quiz()</button>
+   <button class="fant" id="b-console" aria-expanded="true">▾ console</button>
   </div>
  </div>
 </main>
-</div>
 
 <div id="voile"></div>
 <aside id="menu" aria-label="Menu" aria-hidden="true">
@@ -352,7 +359,9 @@ class Ecran {
     const [cols, rows] = this.o.dims(this, p);
     const g = await ascii(p.svg, Math.max(4, cols), Math.max(4, rows));
     p.g = g;
+    const marge = this.o.marge ?? 0;
     p.c0 = Math.round(p.xf * this.cols - g.cols / 2);
+    p.c0 = g.cols + 2 * marge >= this.cols ? Math.round((this.cols - g.cols) / 2) : Math.max(marge, Math.min(this.cols - g.cols - marge, p.c0));
     p.r0 = this.rows - g.rows - Math.round(p.yb * this.rows);
     p.br = -1; let sc = 0, nc = 0;
     for (let r = g.rows - 1; r >= 0 && p.br < 0; r--) for (let c = 0; c < g.cols; c++) if (g.ch[r * g.cols + c]) { p.br = r; sc += c; nc++; }
@@ -433,12 +442,14 @@ class Ecran {
 /* ---------- Le jardin ---------- */
 const HAUT = 0.2;
 const jardinEcran = new Ecran($('#ecran'), {
-  fs: w => w < 600 ? 6 : 8,
-  haut: HAUT, duree: 1600, touffe: true,
+  fs: w => w < 600 ? 6 : w < 1000 ? 7 : 8,
+  haut: HAUT, duree: 1600, touffe: true, marge: 4,
   dims(e, p) {
-    const px = (1.05 - p.prof * 0.45) * Math.min(Math.max(165, innerWidth * 0.22), 300);
-    const cols = Math.round(px / e.cw);
-    return [cols, Math.round(cols * e.cw * 1.3 / e.lh)];
+    const px = (1.05 - p.prof * 0.45) * Math.min(Math.max(e.w < 600 ? e.w * 0.52 : 165, e.w * 0.22), 300);
+    let cols = Math.round(px / e.cw), rows = Math.round(cols * e.cw * 1.3 / e.lh);
+    const lim = Math.floor(e.rows * (1 - p.prof * HAUT) - 3);   // jamais coupée en haut
+    if (rows > lim) { cols = Math.round(cols * lim / rows); rows = lim; }
+    return [cols, rows];
   },
   fond(cols, rows) {
     const t = [], herbe = "\\|/,;'`.w", sol = Math.round(rows * (1 - HAUT - 0.1));
@@ -453,7 +464,7 @@ const jardinEcran = new Ecran($('#ecran'), {
       else if (ambiance === 'jour' && r < sol - 3 && h === 0 && r < rows * .5) P(r, c, '.', '#3e6a8c');
     }
     if (ambiance === 'jour') {
-      const sc = Math.round(cols * .82), sr = Math.max(4, Math.round(rows * .14)), R = Math.max(3, Math.round(rows * .06));
+      const sc = Math.round(cols * .82), sr = Math.max(4, Math.round(rows * .14)), R = Math.max(3, Math.round(Math.min(rows, cols / 2) * .06));
       for (let r = -R * 2; r <= R * 2; r++) for (let c = -R * 4; c <= R * 4; c++) {
         const d = Math.hypot(c / 2, r);
         if (d <= R) P(sr + r, sc + c, d < R * .5 ? '@' : d < R * .8 ? '#' : 'o', d < R * .6 ? '#ffe27a' : '#ffc94a');
@@ -464,7 +475,7 @@ const jardinEcran = new Ecran($('#ecran'), {
         for (let i = 0; i < L; i++) { P(r0, c0 + i + 2, i % 2 ? '~' : '-', '#8fb3cc'); P(r0 + 1, c0 + i, i % 3 ? '~' : '=', '#a9c6da'); }
       }
     } else {
-      const mc = Math.round(cols * .84), mr = Math.max(3, Math.round(rows * .12)), R = Math.max(3, Math.round(rows * .07));
+      const mc = Math.round(cols * .84), mr = Math.max(4, Math.round(rows * .1)), R = Math.max(3, Math.round(Math.min(rows, cols / 2) * .07));
       for (let r = -R; r <= R; r++) for (let c = -R * 2; c <= R * 2; c++) {
         const d = Math.hypot(c / 2, r), d2 = Math.hypot(c / 2 - R * .55, r + R * .15);
         if (d <= R && d2 > R * .78) P(mr + r, mc + c, d > R * .8 ? '(' : d2 < R * .95 ? ')' : '@', d > R * .8 ? '#bdb7a0' : '#f1ead0');
@@ -529,7 +540,7 @@ function montrerBulle(p, px, py) {
   if (montrerBulle.f === f) { montrerBulle.f = null; bulle.style.opacity = 0; ouvrir(f, p.v); ecrire('<span class="f">Fleur</span>(' + str(f.nom) + ', ' + str(f.pays) + ')'); return; }
   bulle.innerHTML = '<span class="ok">' + esc(f.nom) + '</span> <span class="s">"' + esc(f.pays) + '"</span><br><span class="c"># toucher encore : fiche</span>';
   const w = $('#scene').clientWidth;
-  bulle.style.left = Math.min(Math.max(px, 120), w - 120) + 'px';
+  bulle.style.left = Math.min(Math.max(px, 110), w - 110) + 'px';
   bulle.style.top = Math.max(py - 8, 50) + 'px';
   bulle.style.opacity = 1;
   clearTimeout(montrerBulle.t);
@@ -884,6 +895,9 @@ document.addEventListener('keydown', e => {
   menu(false);
 });
 
+const replier = on => { $('.app').classList.toggle('replie', on); $('#b-console').setAttribute('aria-expanded', !on); $('#b-console').textContent = on ? '▴ console' : '▾ console'; garder('jardin-console-repliee', on); };
+$('#b-console').onclick = () => replier(!$('.app').classList.contains('replie'));
+replier(lire('jardin-console-repliee', false));
 ecrire('<span class="c"># Jardin du monde · ' + FLEURS.length + ' fleurs prêtes à pousser · aide() pour les commandes</span>');
 puces();
 mettreAmbiance(ambiance, false);
