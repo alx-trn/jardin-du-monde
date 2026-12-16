@@ -15,278 +15,349 @@
 <link rel="icon" href="icone-180.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&display=swap">
 <style>
-:root{color-scheme:dark;--bg:#06090d;--noir:#010409;--panneau:#0d1117;--carte:#11161d;--ink:#e6edf3;--gris:#8b949e;--ligne:#232a33;
---vert:#3fb950;--vert2:#56d364;--jaune:#e3b341;--bleu:#79c0ff;--violet:#d2a8ff;--rose:#ff7b72;--orange:#ffa657;--fleur:#f778ba}
+/* =========================================================
+   Flower World · design v9
+   Grille de 4 px · contrôles de 40 px · pastilles de 36 px
+   ========================================================= */
+:root{color-scheme:dark;
+ --bg:#04060a;--app:#06090d;--s1:#0b0f15;--s2:#10151d;--s3:#161d27;--code:#05080c;
+ --line:#1b222c;--line2:#29323e;--ink:#e8edf2;--ink2:#b2bcc7;--mute:#6f7b89;
+ --vert:#3fb950;--vert2:#56d364;--jaune:#e3b341;--bleu:#79c0ff;--violet:#d2a8ff;--rose:#ff7b72;--orange:#ffa657;--fleur:#f778ba;
+ --r1:10px;--r2:14px;--r3:20px;--h:40px;--pil:36px;
+ --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);height:100%}
-body{color:var(--ink);font:15px/1.55 "JetBrains Mono",ui-monospace,Menlo,Consolas,"Courier New",monospace;overflow:hidden}
-button,input,select{font:inherit;color:inherit}
-button{cursor:pointer}
+html,body{margin:0;height:100%;background:var(--bg)}
+body{color:var(--ink);font:14px/1.5 "JetBrains Mono",ui-monospace,Menlo,Consolas,"Courier New",monospace;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit;margin:0}
+button{cursor:pointer;-webkit-appearance:none;appearance:none}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--jaune);outline-offset:2px}
-.k{color:var(--rose)}.f{color:var(--bleu)}.s{color:var(--jaune)}.c{color:var(--gris)}.v{color:var(--violet)}.o{color:var(--orange)}.ok{color:var(--vert)}
-.app{position:relative;display:flex;flex-direction:column;height:100vh;height:100dvh;max-width:1400px;margin:0 auto;background:var(--noir);overflow:hidden}
-@media(min-width:760px){body{padding:14px}.app{height:calc(100vh - 28px);height:calc(100dvh - 28px);border:1px solid var(--ligne);border-radius:16px;box-shadow:0 24px 70px #000a}}
+[hidden]{display:none!important}
+.feuille:focus,#menu:focus{outline:none}
+.k{color:var(--rose)}.f{color:var(--bleu)}.s{color:var(--jaune)}.c{color:var(--mute)}.v{color:var(--violet)}.o{color:var(--orange)}.ok{color:var(--vert)}
+.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;display:block}
+.ib{width:var(--h);height:var(--h);display:grid;place-items:center;padding:0;border:1px solid var(--line);border-radius:var(--r1);background:var(--s1);color:var(--ink2);transition:border-color .15s,color .15s,background .15s}
+.ib:hover{border-color:var(--line2);color:var(--ink);background:var(--s2)}
 
-/* barre du haut */
-.haut{flex:none;display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top,0px)) calc(12px + env(safe-area-inset-right,0px)) 8px calc(14px + env(safe-area-inset-left,0px));
- background:linear-gradient(#0b1016,#070a0e);border-bottom:1px solid var(--ligne)}
-.marque{display:flex;align-items:baseline;gap:10px;margin-right:auto;white-space:nowrap;overflow:hidden}
-.marque b{font-size:19px;font-weight:800;letter-spacing:-.01em}
-.marque b i{font-style:normal;color:var(--fleur);margin-right:6px}
-.marque span{font-size:12px;color:var(--gris)}
-@media(max-width:420px){.marque span{display:none}}
-.icone{min-width:44px;height:40px;padding:0 10px;border-radius:10px;border:1px solid var(--ligne);background:#0f141b;color:var(--ink);font-size:16px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
-.icone:hover{border-color:#3a4552}
-.icone small{font-size:12px;color:var(--gris)}
+/* ---------- cadre de l'appli ---------- */
+.app{position:relative;display:flex;flex-direction:column;height:100vh;height:100dvh;max-width:1240px;margin:0 auto;background:var(--app);overflow:hidden}
+@media(min-width:760px){body{padding:16px}.app{height:calc(100vh - 32px);height:calc(100dvh - 32px);border:1px solid var(--line);border-radius:var(--r3);box-shadow:0 30px 80px #000c}}
 
-/* sous-barre : région, fleur du jour, carnet, le saviez-vous */
-.sous{flex:none;position:relative;z-index:8;display:grid;gap:5px;padding:7px calc(12px + env(safe-area-inset-right,0px)) 7px calc(12px + env(safe-area-inset-left,0px));background:#080c11;border-bottom:1px solid var(--ligne)}
-.ligne1{display:flex;align-items:center;gap:6px}
-.choixreg{position:relative;flex:none}
-.pil{height:32px;padding:0 11px;border-radius:999px;border:1px solid var(--ligne);background:#0f141b;font-size:13px;color:var(--ink);white-space:nowrap}
-.pil:hover{border-color:#3a4552}
-.pil b{color:var(--vert2);font-weight:600}
-#b-jour-fleur{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}
-@media(max-width:400px){.sous .lbl{display:none}}
-/* le saviez-vous ? (en bas) */
-#savoir{flex:none;display:block;width:100%;text-align:left;padding:8px calc(14px + env(safe-area-inset-right,0px)) 8px calc(14px + env(safe-area-inset-left,0px));border:0;border-top:1px solid var(--ligne);background:#080c11;font-size:12.5px;line-height:1.5;color:#c9d1d9}
-#savoir:hover{background:#0b1118}
-#savoir .titre{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#savoir .titre b{color:var(--jaune);font-weight:600}
-#savoir-txt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;height:3em;color:#aeb7c2}
-#savoir .titre,#savoir-txt{transition:opacity .25s}
-.console-ouverte #savoir{display:none}
-@media(max-height:560px){#savoir{display:none}}
-.onglets .badge{font-style:normal;font-size:10.5px;color:var(--vert2);margin-left:3px}
-/* fiche : voisines + écouter */
-.voisines{margin-top:12px;font-size:13px;color:var(--gris)}
-.voisines div{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.voisines button{min-height:34px;padding:0 11px;border-radius:999px;border:1px solid var(--ligne);background:var(--carte);color:var(--ink);font-size:12.5px}
-.voisines button i{font-style:normal;color:var(--vert);margin-left:4px}
-/* mode zen */
-.zen .haut,.zen .sous,.zen .onglets,.zen #tiroir,.zen #toast,.zen .indice{display:none!important}
-.zen #savoir{display:none!important}
-#zen-ctl{position:absolute;z-index:9;top:calc(8px + env(safe-area-inset-top,0px));right:calc(8px + env(safe-area-inset-right,0px));display:flex;gap:4px;opacity:.14;transition:opacity .6s}
-#zen-ctl[hidden]{display:none}
-#zen-ctl.reveil,#zen-ctl:hover,#zen-ctl:focus-within{opacity:.75}
-#zen-ctl button{width:30px;height:30px;padding:0;border:0;border-radius:50%;background:none;color:#cfd8e3;font-size:14px;line-height:30px}
-/* accueil */
-.a-page h3{margin:0 0 6px;font-size:18px}
-.a-page p{margin:0 0 8px}
-.a-nav{display:flex;align-items:center;gap:8px;margin-top:16px}
-.points{display:flex;gap:6px;margin-right:auto}
-.points i{width:8px;height:8px;border-radius:50%;background:#2b3440}
-.points i.on{background:var(--vert2)}
-.a-nav button{min-height:42px;padding:0 14px;border-radius:10px;border:1px solid var(--ligne);background:var(--carte);color:var(--gris)}
-.a-nav button.go{background:var(--vert);border-color:var(--vert);color:#04140a;font-weight:800}
-.barre{height:10px;border-radius:999px;background:#1a222c;overflow:hidden;margin:6px 0 4px}
-.barre i{display:block;height:100%;background:linear-gradient(90deg,var(--vert),var(--vert2));border-radius:999px}
-.chiffres{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
-.chiffres div{padding:10px;border:1px solid var(--ligne);border-radius:10px;background:var(--carte);text-align:center;font-size:12px;color:var(--gris)}
-.chiffres b{display:block;font-size:20px;color:var(--ink)}
-.gestes{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:7px;font-size:14px}
-.gestes li{padding:8px 10px;border:1px solid var(--ligne);border-radius:10px;background:var(--carte)}
-.gestes b{color:var(--jaune);font-weight:600}
-#a-regions{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-#a-regions span{padding:3px 10px;border-radius:999px;background:#151c25;font-size:12.5px;color:var(--gris)}
-#a-regions b{color:var(--ink);font-weight:600}
-.carte .vu{position:absolute;top:8px;left:10px;color:var(--vert);font-size:13px;font-style:normal}
+/* ---------- en-tête : ambiance | marque centrée | menu ---------- */
+.haut{flex:none;display:grid;grid-template-columns:var(--h) 1fr var(--h);align-items:center;gap:12px;
+ padding:calc(10px + var(--st)) calc(12px + var(--sr)) 0 calc(12px + var(--sl));background:var(--app)}
+.marque{display:flex;flex-direction:column;align-items:center;text-align:center;line-height:1.15}
+.marque b{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+.marque b .ic{width:18px;height:18px;color:var(--fleur);stroke-width:2}
+.marque span{margin-top:3px;font-size:11px;color:var(--mute);letter-spacing:.04em}
 
-/* scène */
+/* ---------- sous-barre : deux pastilles centrées ---------- */
+.sous{flex:none;position:relative;z-index:8;display:flex;justify-content:center;gap:8px;padding:12px calc(12px + var(--sr)) 12px calc(12px + var(--sl));background:var(--app);border-bottom:1px solid var(--line)}
+.choixreg{position:relative;display:flex;max-width:50%}
+.pil{height:var(--pil);display:inline-flex;align-items:center;justify-content:center;gap:8px;max-width:100%;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--s1);font-size:12.5px;color:var(--ink);white-space:nowrap}
+.pil:hover{border-color:var(--line2);background:var(--s2)}
+.pil .ic{width:16px;height:16px;color:var(--vert2)}
+.pil .ic.chev{width:14px;height:14px;color:var(--mute);margin-right:-4px}
+.pil>span{overflow:hidden;text-overflow:ellipsis}
+#b-jour-fleur{max-width:50%}
+#b-jour-fleur .ic{color:var(--jaune)}
+.pil .lbl{color:var(--mute)}
+@media(max-width:420px){.pil .lbl{display:none}}
+#pop{position:absolute;z-index:30;top:calc(100% + 8px);left:50%;transform:translateX(-50%);min-width:200px;display:none;flex-direction:column;gap:2px;padding:6px;background:var(--s1);border:1px solid var(--line2);border-radius:var(--r2);box-shadow:0 16px 40px #000b}
+#pop.ouvert{display:flex}
+#pop button{height:var(--h);display:flex;align-items:center;justify-content:center;padding:0 16px;border:0;border-radius:var(--r1);background:none;color:var(--ink2);font-size:13px}
+#pop button:hover{background:var(--s2);color:var(--ink)}
+#pop button[aria-pressed=true]{background:var(--s3);color:var(--vert2)}
+
+/* ---------- scène ---------- */
 #scene{position:relative;flex:1;min-height:180px;overflow:hidden;background:radial-gradient(ellipse at 50% 130%,#12331c 0,#071209 45%,#010409 80%);transition:background .8s}
 #scene.jour{background:linear-gradient(#0b2a4a 0,#123f5c 55%,#163a26 80%,#0f2a17 100%)}
 #ecran{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
-#pop{position:absolute;z-index:30;top:calc(100% + 6px);left:0;display:none;flex-direction:column;gap:4px;padding:6px;background:var(--panneau);border:1px solid var(--ligne);border-radius:12px;box-shadow:0 12px 30px #0009}
-#pop.ouvert{display:flex}
-#pop button{min-height:40px;text-align:left;padding:0 14px;border:0;border-radius:8px;background:none;color:var(--jaune)}
-#pop button:hover,#pop button[aria-pressed=true]{background:#1a2230}
-#bulle{position:absolute;z-index:10;background:var(--panneau);border:1px solid var(--vert);color:var(--ink);padding:7px 11px;border-radius:10px;pointer-events:none;transform:translate(-50%,-100%);white-space:nowrap;font-size:13px;transition:opacity .2s;box-shadow:0 8px 20px #0008}
-#vide{position:absolute;left:0;right:0;top:42%;text-align:center;color:var(--gris);padding:0 16px}
-#toast{position:absolute;z-index:6;left:50%;bottom:14px;transform:translate(-50%,8px);max-width:min(92%,620px);padding:8px 14px;border-radius:10px;background:#0b111ae6;border:1px solid var(--ligne);
- font-size:13px;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vide{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:6px;color:var(--ink2);padding:0 24px;pointer-events:none}
+#bulle{position:absolute;z-index:10;background:var(--s1);border:1px solid var(--line2);color:var(--ink);padding:8px 12px;border-radius:var(--r1);pointer-events:none;transform:translate(-50%,-100%);white-space:nowrap;font-size:12.5px;text-align:center;line-height:1.45;transition:opacity .2s;box-shadow:0 10px 24px #000a}
+#toast{position:absolute;z-index:6;left:50%;bottom:16px;transform:translate(-50%,8px);max-width:min(calc(100% - 32px),620px);padding:9px 16px;border-radius:999px;background:#0b0f15ee;border:1px solid var(--line2);
+ font-size:12.5px;text-align:center;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 10px 24px #0008}
 #toast.vu{opacity:1;transform:translate(-50%,0)}
-.indice{position:absolute;z-index:4;right:12px;bottom:12px;font-size:12px;color:#ffffff55;pointer-events:none}
+.indice{position:absolute;z-index:4;left:0;right:0;bottom:16px;text-align:center;font-size:11px;letter-spacing:.04em;color:#ffffff50;pointer-events:none}
 
-/* console (tiroir) */
-#tiroir{flex:none;display:none;border-top:1px solid var(--ligne);background:#070a0f;padding:8px calc(12px + env(safe-area-inset-right,0px)) 8px calc(12px + env(safe-area-inset-left,0px))}
+/* ---------- le saviez-vous ? (centré, hauteur fixe) ---------- */
+#savoir{flex:none;display:block;width:100%;padding:12px calc(16px + var(--sr)) 12px calc(16px + var(--sl));border:0;border-top:1px solid var(--line);background:var(--app);text-align:center;color:var(--ink2);font-size:12.5px;line-height:1.5}
+#savoir:hover{background:var(--s1)}
+#savoir .titre{display:flex;justify-content:center;align-items:baseline;gap:8px;white-space:nowrap;overflow:hidden;margin-bottom:2px}
+#savoir .titre .lab{flex:none;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+#savoir .titre b{overflow:hidden;text-overflow:ellipsis;color:var(--jaune);font-weight:600}
+#savoir-txt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;height:3em;max-width:720px;margin:0 auto}
+#savoir .titre,#savoir-txt{transition:opacity .25s}
+.console-ouverte #savoir{display:none}
+@media(max-height:560px){#savoir{display:none}}
+
+/* ---------- console ---------- */
+#tiroir{flex:none;display:none;border-top:1px solid var(--line);background:var(--app);padding:12px calc(12px + var(--sr)) 12px calc(12px + var(--sl))}
 .console-ouverte #tiroir{display:block}
-#console{height:6.4em;overflow-y:auto;margin:0;padding:6px 8px;background:#05080c;border:1px solid var(--ligne);border-radius:8px;white-space:pre-wrap;font-size:13px}
-#console div{min-height:1.55em}
-form#invite{display:flex;align-items:center;gap:8px;margin-top:8px;border:1px solid var(--ligne);border-radius:8px;padding:0 10px;background:#05080c}
+#tiroir>*{max-width:820px;margin-left:auto;margin-right:auto}
+#console{height:6.6em;overflow-y:auto;margin-bottom:8px;padding:8px 12px;background:var(--code);border:1px solid var(--line);border-radius:var(--r1);white-space:pre-wrap;font-size:12.5px}
+#console div{min-height:1.5em}
+form#invite{display:flex;align-items:center;gap:8px;height:var(--h);padding:0 12px;border:1px solid var(--line);border-radius:var(--r1);background:var(--code)}
 form#invite:focus-within{border-color:var(--vert)}
 form#invite label{color:var(--vert);font-weight:800;flex:none}
-#cmd{flex:1;min-height:42px;background:none;border:0;outline:0;font-size:16px;color:var(--ink);caret-color:var(--vert)}
-#cmd::placeholder{color:#4d5763}
+#cmd{flex:1;height:100%;background:none;border:0;outline:0;font-size:16px;color:var(--ink);caret-color:var(--vert)}
+#cmd::placeholder{color:#4a5461}
 
-/* barre d'onglets */
-.onglets{flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:6px calc(8px + env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) calc(8px + env(safe-area-inset-left,0px));
- background:#070a0e;border-top:1px solid var(--ligne)}
-.onglets button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:54px;border:0;border-radius:12px;background:none;color:var(--gris);font-size:12px}
-.onglets button b{font-size:19px;line-height:1.1;color:var(--ink);font-weight:600}
-.onglets button:hover{background:#111821}
-.onglets .go b{color:var(--vert2)}
-.onglets button[aria-pressed=true]{background:#111821;color:var(--ink)}
+/* ---------- onglets : 5 colonnes égales, icône + libellé centrés ---------- */
+.onglets{flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px calc(8px + var(--sr)) calc(6px + var(--sb)) calc(8px + var(--sl));background:var(--app);border-top:1px solid var(--line)}
+.onglets button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:56px;margin:0 2px;border:0;border-radius:var(--r2);background:none;color:var(--mute);font-size:11px;letter-spacing:.02em}
+.onglets button:hover{background:var(--s1);color:var(--ink2)}
+.onglets .icw{position:relative;display:grid;place-items:center;width:24px;height:24px}
+.onglets .ic{width:22px;height:22px;color:var(--ink2)}
+.onglets .go .ic{color:var(--vert2)}
+.onglets button[aria-pressed=true]{background:var(--s2);color:var(--ink)}
+.onglets .badge{position:absolute;left:calc(100% + 2px);top:-5px;padding:0 5px;height:16px;line-height:16px;border-radius:999px;background:var(--s3);border:1px solid var(--line2);color:var(--vert2);font-size:9.5px;font-style:normal;white-space:nowrap}
 
-/* commandes génériques */
-.cmds{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.cmds button{min-height:42px;padding:0 13px;border-radius:10px;border:1px solid var(--ligne);background:var(--carte);color:var(--bleu)}
-.cmds button:hover{border-color:#3a4552}
-.cmds button.go{background:var(--vert);border-color:var(--vert);color:#04140a;font-weight:800}
-.cmds button[aria-pressed=true]{border-color:var(--vert);box-shadow:inset 0 0 0 1px var(--vert);color:var(--vert2)}
-.reg button{color:var(--jaune)}
+/* ---------- mode zen ---------- */
+.zen .haut,.zen .sous,.zen .onglets,.zen #tiroir,.zen #toast,.zen .indice,.zen #savoir{display:none!important}
+#zen-ctl{position:absolute;z-index:9;top:calc(10px + var(--st));right:calc(10px + var(--sr));display:flex;gap:4px;opacity:.14;transition:opacity .6s}
+#zen-ctl.reveil,#zen-ctl:hover,#zen-ctl:focus-within{opacity:.8}
+#zen-ctl button{width:32px;height:32px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:none;color:#d6dee8}
+#zen-ctl .ic{width:16px;height:16px}
 
-/* menu */
-#voile{position:fixed;inset:0;background:#000a;z-index:900;opacity:0;pointer-events:none;transition:opacity .25s}
+/* ---------- boutons ---------- */
+.btn{height:var(--h);display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 14px;border-radius:var(--r1);border:1px solid var(--line);background:var(--s2);color:var(--bleu);font-size:13px;white-space:nowrap}
+.btn:hover{border-color:var(--line2);background:var(--s3)}
+.btn.go{background:var(--vert);border-color:var(--vert);color:#04140a;font-weight:800}
+.btn.go:hover{background:var(--vert2)}
+.btn[aria-pressed=true]{border-color:var(--vert);box-shadow:inset 0 0 0 1px var(--vert);color:var(--vert2)}
+.btn .ic{width:16px;height:16px}
+
+/* ---------- menu (tiroir latéral) ---------- */
+#voile{position:fixed;inset:0;background:#000b;z-index:900;opacity:0;pointer-events:none;transition:opacity .25s}
 #voile.ouvert{opacity:1;pointer-events:auto}
-#menu{position:fixed;top:0;right:0;bottom:0;width:min(400px,94vw);z-index:950;background:var(--panneau);border-left:1px solid var(--ligne);
- transform:translateX(105%);transition:transform .25s ease;overflow-y:auto;overscroll-behavior:contain}
+#menu{position:fixed;top:0;right:0;bottom:0;width:min(380px,100vw);z-index:950;background:var(--s1);border-left:1px solid var(--line);
+ transform:translateX(105%);transition:transform .25s ease;overflow-y:auto;overscroll-behavior:contain;padding-bottom:var(--sb)}
 #menu.ouvert{transform:none}
-.entete{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px 16px;background:var(--panneau);border-bottom:1px solid var(--ligne)}
-.entete b{margin-right:auto;font-size:16px}
-#menu .corps{padding:4px 16px calc(20px + env(safe-area-inset-bottom,0px))}
-#menu h4{margin:18px 0 0;color:var(--gris);font-weight:400;font-size:13px}
-.creer{display:grid;gap:10px;margin-top:8px;padding:12px;border:1px solid var(--ligne);border-radius:12px;background:var(--carte)}
-.creer label{display:grid;gap:4px;font-size:13px;color:var(--gris)}
-.creer select,.creer input[type=text]{min-height:44px;font-size:16px;background:#05080c;border:1px solid var(--ligne);border-radius:8px;padding:0 10px;color:var(--ink)}
-.creer input[type=range]{accent-color:var(--vert);min-height:32px}
-.pastilles{display:flex;flex-wrap:wrap;gap:6px}
-.pastilles button{width:36px;height:36px;border-radius:50%;border:2px solid var(--ligne);padding:0}
-.pastilles button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 2px var(--vert)}
+.entete{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:var(--h) 1fr var(--h);align-items:center;gap:12px;min-height:64px;padding:calc(12px + var(--st)) 16px 12px;background:var(--s1);border-bottom:1px solid var(--line)}
+.panneau .entete{padding-top:12px}
+.entete .tt{display:flex;flex-direction:column;align-items:center;text-align:center;line-height:1.25;overflow:hidden}
+.entete .tt b{font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.entete .tt span{font-size:11px;color:var(--mute);margin-top:2px}
+#menu .corps{padding:8px 20px 24px}
+#menu h4{margin:20px 0 10px;text-align:center;font-size:10.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);display:flex;align-items:center;gap:12px}
+#menu h4::before,#menu h4::after,.region-titre::before,.region-titre::after{content:"";flex:1;height:1px;background:var(--line)}
+.grille3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.grille3 .btn{padding:0 6px}
+.creer{display:grid;gap:14px;padding:16px;border:1px solid var(--line);border-radius:var(--r2);background:var(--s2)}
+.creer label{display:grid;gap:6px;font-size:12px;color:var(--mute)}
+.creer .ligne{display:flex;justify-content:space-between;align-items:baseline}
+.creer select,.creer input[type=text]{height:var(--h);font-size:16px;background:var(--code);border:1px solid var(--line);border-radius:var(--r1);padding:0 12px;color:var(--ink);width:100%}
+.creer input[type=range]{accent-color:var(--vert);width:100%;height:24px;margin:0}
+.pastilles{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;justify-items:center}
+.pastilles button{width:30px;height:30px;border-radius:50%;border:2px solid var(--s2);box-shadow:0 0 0 1px var(--line2);padding:0}
+.pastilles button[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
+.creer .btn{width:100%}
+.pied{margin-top:24px;display:grid;gap:8px;text-align:center}
+.pied .btn{width:100%}
+#m-record{font-size:12px}
 
-/* panneaux */
-.panneau{position:fixed;inset:0;z-index:1000;display:none;place-items:center;background:#000b;padding:14px}
+/* ---------- panneaux (fenêtres) ---------- */
+.panneau{position:fixed;inset:0;z-index:1000;display:none;place-items:center;background:#000c;padding:24px}
 .panneau.ouvert{display:grid}
-.feuille{width:100%;max-width:820px;max-height:calc(100% - 10px);overflow:auto;background:var(--panneau);border:1px solid var(--ligne);border-radius:18px;box-shadow:0 24px 70px #000c}
-.panneau .corps{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:18px;padding:16px}
-.toile{display:block;width:100%;aspect-ratio:200/260;border:1px solid var(--ligne);border-radius:12px;background:var(--noir);align-self:start}
-#f-sortie,#q-sortie{margin:0;white-space:pre-wrap;font-size:14px}
-#herbier .feuille{max-width:1240px;height:calc(100% - 10px)}
-.outils{display:grid;gap:10px;padding:12px 16px 4px}
-#h-recherche{min-height:44px;font-size:16px;background:#05080c;border:1px solid var(--ligne);border-radius:10px;padding:0 12px;color:var(--ink);width:100%}
-#h-filtres{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
-#h-filtres button{flex:none;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--ligne);background:var(--carte);color:var(--jaune);font-size:13px}
-#h-filtres button[aria-pressed=true]{background:var(--jaune);color:#1d1600;border-color:var(--jaune)}
-#grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:10px;padding:10px 16px calc(20px + env(safe-area-inset-bottom,0px))}
-.region-titre{grid-column:1/-1;margin:12px 0 0;color:var(--gris);font-weight:400;font-size:14px}
-.carte{position:relative;display:flex;flex-direction:column;text-align:left;border:1px solid var(--ligne);background:var(--carte);border-radius:14px;padding:8px 10px 10px}
-.carte:hover{border-color:var(--vert)}
-.carte canvas{display:block;width:100%;aspect-ratio:200/260;margin-bottom:6px}
-.carte b{color:var(--ink);font-size:14px;font-weight:600}
-.carte span{font-size:12px;color:var(--jaune)}
-.carte .coeur{position:absolute;top:8px;right:10px;color:var(--fleur);font-size:14px}
-#h-rien{padding:20px 16px;color:var(--gris)}
-.choix{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
-.choix button{min-height:50px;border-radius:10px;border:1px solid var(--ligne);background:var(--carte);color:var(--jaune);padding:4px 8px}
-.choix button.bon{border-color:var(--vert);color:var(--vert)}
+.feuille{position:relative;width:100%;max-width:860px;max-height:100%;overflow:auto;background:var(--s1);border:1px solid var(--line2);border-radius:var(--r3);box-shadow:0 30px 80px #000d}
+.panneau .corps{display:grid;grid-template-columns:300px minmax(0,1fr);gap:24px;align-items:start;padding:24px}
+.toile{display:block;width:100%;aspect-ratio:200/260;border:1px solid var(--line);border-radius:var(--r2);background:#010409}
+pre.code{margin:0;padding:12px 14px;white-space:pre-wrap;font-size:13px;line-height:1.55;background:var(--code);border:1px solid var(--line);border-radius:var(--r2)}
+.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.actions .large{grid-column:1/-1}
+#f-fav[aria-pressed=true]{color:var(--fleur);border-color:var(--fleur);box-shadow:none}
+.voisines{margin-top:16px;text-align:center;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.voisines div{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:8px;text-transform:none;letter-spacing:0}
+.voisines button{height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--s2);color:var(--ink);font-size:12px}
+.voisines button:hover{border-color:var(--line2)}
+.voisines button i{font-style:normal;color:var(--vert);margin-left:6px}
+
+/* herbier */
+#herbier .feuille{max-width:1120px;height:100%;display:flex;flex-direction:column;overflow:hidden}
+.outils{flex:none;display:grid;gap:12px;padding:16px 20px 4px}
+.recherche{position:relative;max-width:560px;width:100%;margin:0 auto}
+.recherche .ic{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--mute)}
+#h-recherche{width:100%;height:var(--h);font-size:16px;background:var(--code);border:1px solid var(--line);border-radius:999px;padding:0 16px 0 40px;color:var(--ink)}
+#h-recherche:focus{border-color:var(--vert);outline:0}
+.defile{overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+.defile::-webkit-scrollbar{display:none}
+#h-filtres{display:flex;gap:8px;width:max-content;margin:0 auto;padding:0 4px}
+#h-filtres button{height:32px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--s2);color:var(--ink2);font-size:12px}
+#h-filtres button[aria-pressed=true]{background:var(--ink);color:var(--app);border-color:var(--ink);font-weight:600}
+#grille{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;align-content:start;padding:8px 20px calc(24px + var(--sb))}
+.region-titre{grid-column:1/-1;display:flex;align-items:center;gap:12px;margin:16px 0 4px;font-size:10.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.carte{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:8px 8px 12px;border:1px solid var(--line);background:var(--s2);border-radius:var(--r2);transition:border-color .15s,transform .15s}
+.carte:hover{border-color:var(--vert);transform:translateY(-2px)}
+.carte canvas{display:block;width:100%;aspect-ratio:200/260;margin-bottom:6px;border-radius:var(--r1);background:#010409}
+.carte b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink);font-size:13px;font-weight:600}
+.carte span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;color:var(--jaune)}
+.carte .coeur,.carte .vu{position:absolute;top:14px;width:22px;height:22px;display:grid;place-items:center;border-radius:50%;background:#000a;font-size:11px;font-style:normal}
+.carte .coeur{right:14px;color:var(--fleur)}
+.carte .vu{left:14px;color:var(--vert2)}
+#h-rien{padding:32px 20px;text-align:center;color:var(--mute)}
+
+/* quiz */
+.choix{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.choix button{min-height:52px;padding:6px 10px;border-radius:var(--r1);border:1px solid var(--line);background:var(--s2);color:var(--ink);font-size:13px;text-align:center}
+.choix button:hover:not(:disabled){border-color:var(--line2);background:var(--s3)}
+.choix button.bon{border-color:var(--vert);color:var(--vert2);background:#0f2416}
 .choix button.faux{border-color:var(--rose);color:var(--rose);text-decoration:line-through}
 .choix button:disabled{cursor:default}
-#f-fav[aria-pressed=true]{color:var(--fleur);border-color:var(--fleur);box-shadow:none}
-@media(max-width:600px){
+#q-suivante{width:100%;margin-top:12px}
+
+/* accueil : une colonne centrée */
+#accueil .feuille{max-width:460px}
+#accueil .corps{grid-template-columns:1fr;justify-items:center;text-align:center;gap:20px}
+#accueil .toile{width:180px}
+#accueil .corps>div{width:100%}
+.a-page{min-height:220px}
+.a-page h3{margin:0 0 8px;font-size:20px;font-weight:800}
+.a-page p{margin:0 0 10px;color:var(--ink2)}
+#a-jour .ic{display:inline-block;vertical-align:-3px;width:15px;height:15px;color:var(--jaune);margin-right:4px}
+#a-regions{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:14px}
+#a-regions span{padding:4px 12px;border-radius:999px;background:var(--s2);border:1px solid var(--line);font-size:11.5px;color:var(--mute)}
+#a-regions b{color:var(--ink);font-weight:600;margin-left:4px}
+.gestes{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:8px;text-align:left}
+.gestes li{display:grid;grid-template-columns:36px 1fr;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r2);background:var(--s2);font-size:13px;color:var(--ink2)}
+.gestes .ic{width:36px;height:36px;padding:8px;border-radius:var(--r1);background:var(--s3);color:var(--vert2)}
+.gestes b{color:var(--ink);font-weight:600}
+.barre{height:8px;border-radius:999px;background:var(--s3);overflow:hidden;margin:14px 0 4px}
+.barre i{display:block;height:100%;background:linear-gradient(90deg,var(--vert),var(--vert2));border-radius:999px;transition:width .6s}
+.chiffres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.chiffres div{padding:12px 6px;border:1px solid var(--line);border-radius:var(--r2);background:var(--s2);font-size:11px;color:var(--mute)}
+.chiffres b{display:block;font-size:22px;line-height:1.2;color:var(--ink)}
+.points{display:flex;justify-content:center;gap:8px;margin:4px 0 16px}
+.points i{width:8px;height:8px;border-radius:999px;background:var(--line2);transition:width .25s,background .25s}
+.points i.on{width:22px;background:var(--vert2)}
+.a-nav{display:flex;gap:8px}
+.a-nav .btn{flex:1}
+#a-passer{color:var(--ink2)}
+
+/* ---------- téléphone : fenêtres en feuilles du bas ---------- */
+@media(max-width:640px){
  .panneau{place-items:end center;padding:0}
- .feuille{border-radius:18px 18px 0 0;max-height:92%;animation:monte .25s ease}
+ .feuille{border-radius:var(--r3) var(--r3) 0 0;max-height:92%;border-bottom:0;animation:monte .25s ease;padding-top:12px}
+ .feuille::before{content:"";position:absolute;top:8px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:999px;background:var(--line2);z-index:3}
  #herbier .feuille{height:94%}
- .panneau .corps{grid-template-columns:1fr;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
- .panneau .toile{max-width:230px;justify-self:center}
- body{font-size:14px}
+ .panneau .corps{grid-template-columns:1fr;justify-items:stretch;gap:16px;padding:16px 16px calc(20px + var(--sb))}
+ .panneau .toile{width:220px;justify-self:center}
+ #accueil .toile{width:150px}
+ .a-page{min-height:0}
+ .outils{padding:12px 16px 4px}
+ #grille{grid-template-columns:repeat(2,minmax(0,1fr));padding:8px 16px calc(20px + var(--sb))}
 }
 @keyframes monte{from{transform:translateY(40px)}to{transform:none}}
-@media(max-height:500px){.onglets button{min-height:44px}.onglets button span{display:none}#console{height:3.2em}}
+@media(max-height:520px){.onglets button{height:44px}.onglets .lab{display:none}#console{height:3.2em}}
 @media (prefers-reduced-motion:reduce){.feuille{animation:none}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-fleur" viewBox="0 0 24 24"><circle cx="12" cy="8" r="2"/><path d="M12 6a2.6 2.6 0 1 1 3.6 1.4A2.6 2.6 0 1 1 14 11.6a2.6 2.6 0 1 1-4 0A2.6 2.6 0 1 1 8.4 7.4 2.6 2.6 0 1 1 12 6z"/><path d="M12 12v9"/><path d="M12 18c-2.5 0-4.5-1.3-5-3.5 2.4-.2 4.4.9 5 3.5zM12 16.5c.6-2.3 2.4-3.4 4.8-3.3-.5 2.2-2.4 3.3-4.8 3.3z"/></symbol>
+ <symbol id="i-livre" viewBox="0 0 24 24"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v15H6.5A2.5 2.5 0 0 0 4 20.5 2.5 2.5 0 0 0 6.5 23H19v-5"/><path d="M8 7h7M8 10.5h5"/></symbol>
+ <symbol id="i-quiz" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 1 1 3.9 2.6c-.7.3-1.2 1-1.2 1.8v.6"/><circle cx="12" cy="17.2" r=".4" fill="currentColor"/></symbol>
+ <symbol id="i-zen" viewBox="0 0 24 24"><path d="M12 4c2.6 2.4 3.4 6.4 0 11-3.4-4.6-2.6-8.6 0-11z"/><path d="M12 15c-3.3.3-6.6-1.2-8.5-4.5 3.4-.8 6.6.4 8.5 4.5zM12 15c3.3.3 6.6-1.2 8.5-4.5-3.4-.8-6.6.4-8.5 4.5z"/><path d="M5 19h14"/></symbol>
+ <symbol id="i-console" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M7.5 9.5l3 2.5-3 2.5M12.5 15h4"/></symbol>
+ <symbol id="i-lune" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></symbol>
+ <symbol id="i-soleil" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+ <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+ <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+ <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9S9.5 5.6 12 3z"/></symbol>
+ <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+ <symbol id="i-note" viewBox="0 0 24 24"><path d="M9 18V5.5l11-2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></symbol>
+ <symbol id="i-muet" viewBox="0 0 24 24"><path d="M9 18V5.5l11-2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/><path d="M3 3l18 18"/></symbol>
+ <symbol id="i-loupe" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3"/></symbol>
+ <symbol id="i-main" viewBox="0 0 24 24"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V12m0-1a1.5 1.5 0 0 1 3 0v4a6 6 0 0 1-6 6h-1a6 6 0 0 1-4.8-2.4L4 15.5a1.5 1.5 0 0 1 2.3-1.9L9 16"/></symbol>
+</svg>
 <main class="app">
  <header class="haut">
-  <div class="marque"><b><i>✿&#xFE0E;</i>Flower World</b><span>70 fleurs · 65 pays</span></div>
-  <button class="icone" id="b-ambiance" data-c="ambiance()" aria-label="Changer l’ambiance">☾</button>
-  <button class="icone" data-c="menu()" aria-label="Ouvrir le menu" aria-controls="menu">≡</button>
+  <button class="ib" id="b-ambiance" data-c="ambiance()" aria-label="Changer l’ambiance"><svg class="ic"><use href="#i-lune"/></svg></button>
+  <div class="marque"><b><svg class="ic"><use href="#i-fleur"/></svg>Flower World</b><span>70 fleurs · 65 pays</span></div>
+  <button class="ib" data-c="menu()" aria-label="Ouvrir le menu" aria-controls="menu"><svg class="ic"><use href="#i-menu"/></svg></button>
  </header>
  <div class="sous">
-  <div class="ligne1">
-   <div class="choixreg"><button class="pil" id="b-region" aria-haspopup="true" aria-controls="pop"></button><div id="pop" role="menu"></div></div>
-   <button class="pil" id="b-jour-fleur" data-c="fleur_du_jour()"></button>
-  </div>
+  <div class="choixreg"><button class="pil" id="b-region" aria-haspopup="true" aria-controls="pop"></button><div id="pop" role="menu"></div></div>
+  <button class="pil" id="b-jour-fleur" data-c="fleur_du_jour()"></button>
  </div>
  <div id="scene">
   <canvas id="ecran" role="img" aria-label="Le jardin, dessiné en caractères ASCII"></canvas>
-  <div id="zen-ctl" hidden><button id="zen-son" aria-label="Couper la musique">♪</button><button id="zen-sortie" aria-label="Quitter le mode zen">✕</button></div>
-  <div id="vide" hidden>Le jardin est vide.<br><span class="c">Touchez le sol pour semer, ou</span> <span class="f">planter</span>()</div>
+  <div id="zen-ctl" hidden><button id="zen-son" aria-label="Couper la musique"></button><button id="zen-sortie" aria-label="Quitter le mode zen"><svg class="ic"><use href="#i-x"/></svg></button></div>
+  <div id="vide" hidden><span>Le jardin est vide.</span><span class="c">Touchez le sol pour semer.</span></div>
   <div id="bulle" style="opacity:0"></div>
   <div id="toast" aria-live="polite"></div>
   <div class="indice" id="indice">touchez le sol pour semer</div>
  </div>
- <button id="savoir" aria-label="Le saviez-vous ? Ouvrir la fiche"><span class="titre"><span class="c"># le saviez-vous ?</span> <b id="savoir-nom"></b></span><span id="savoir-txt"></span></button>
+ <button id="savoir" aria-label="Le saviez-vous ? Ouvrir la fiche"><span class="titre"><span class="lab">Le saviez-vous ?</span><b id="savoir-nom"></b></span><span id="savoir-txt"></span></button>
  <section id="tiroir" aria-label="Console">
   <div id="console"></div>
   <form id="invite" autocomplete="off"><label for="cmd">&gt;&gt;&gt;</label><input id="cmd" type="text" enterkeyhint="go" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder='planter()  ·  bouquet("sakura")  ·  aide()'></form>
  </section>
  <nav class="onglets" aria-label="Actions">
-  <button class="go" data-c="planter()"><b>✿&#xFE0E;</b><span>planter</span></button>
-  <button data-c="herbier()"><b>▤</b><span>herbier<i class="badge" id="t-carnet"></i></span></button>
-  <button data-c="quiz()"><b>?</b><span>quiz</span></button>
-  <button data-c="zen()"><b>☯&#xFE0E;</b><span>zen</span></button>
-  <button id="b-console" aria-pressed="false"><b>›_</b><span>console</span></button>
+  <button class="go" data-c="planter()"><span class="icw"><svg class="ic"><use href="#i-fleur"/></svg></span><span class="lab">planter</span></button>
+  <button data-c="herbier()"><span class="icw"><svg class="ic"><use href="#i-livre"/></svg><i class="badge" id="t-carnet"></i></span><span class="lab">herbier</span></button>
+  <button data-c="quiz()"><span class="icw"><svg class="ic"><use href="#i-quiz"/></svg></span><span class="lab">quiz</span></button>
+  <button data-c="zen()"><span class="icw"><svg class="ic"><use href="#i-zen"/></svg></span><span class="lab">zen</span></button>
+  <button id="b-console" aria-pressed="false"><span class="icw"><svg class="ic"><use href="#i-console"/></svg></span><span class="lab">console</span></button>
  </nav>
 </main>
 
 <div id="voile"></div>
 <aside id="menu" aria-label="Menu" aria-hidden="true">
- <div class="entete"><b>Menu</b><button class="icone" id="fermer-menu" aria-label="Fermer le menu">✕</button></div>
+ <div class="entete"><span></span><div class="tt"><b>Menu</b></div><button class="ib" id="fermer-menu" aria-label="Fermer le menu"><svg class="ic"><use href="#i-x"/></svg></button></div>
  <div class="corps">
-  <h4># jardin <span class="c">· sauvegardé automatiquement</span></h4>
-  <div class="cmds">
-   <button data-c="bouquet()">bouquet()</button>
-   <button data-c="favoris()">favoris()</button>
-   <button data-c="photo()">photo()</button>
-   <button data-c="annuler()">annuler()</button>
-   <button data-c="vider()">vider()</button>
+  <h4>jardin</h4>
+  <div class="grille3">
+   <button class="btn" data-c="bouquet()">bouquet()</button>
+   <button class="btn" data-c="favoris()">favoris()</button>
+   <button class="btn" data-c="photo()">photo()</button>
+   <button class="btn" data-c="annuler()">annuler()</button>
+   <button class="btn" data-c="vider()">vider()</button>
+   <button class="btn" data-c="aide()">aide()</button>
   </div>
-  <h4># météo</h4>
-  <div class="cmds">
-   <button class="b-vent" data-c="vent()" aria-pressed="false">vent()</button>
-   <button class="b-pluie" data-c="pluie()" aria-pressed="false">pluie()</button>
-   <button class="b-automne" data-c="automne()" aria-pressed="false">automne()</button>
+  <h4>météo</h4>
+  <div class="grille3">
+   <button class="btn b-vent" data-c="vent()" aria-pressed="false">vent()</button>
+   <button class="btn b-pluie" data-c="pluie()" aria-pressed="false">pluie()</button>
+   <button class="btn b-automne" data-c="automne()" aria-pressed="false">automne()</button>
   </div>
-  <h4># créer une fleur</h4>
+  <h4>créer une fleur</h4>
   <div class="creer">
    <label>couleur<span class="pastilles" id="c-couleurs"></span></label>
-   <label for="c-petales">pétales = <span class="o" id="c-nb">7</span><input type="range" id="c-petales" min="3" max="16" value="7"></label>
+   <label for="c-petales"><span class="ligne"><span>pétales</span><span class="o" id="c-nb">7</span></span><input type="range" id="c-petales" min="3" max="16" value="7"></label>
    <label for="c-forme">forme<select id="c-forme"><option value="rond">rond</option><option value="pointu">pointu</option><option value="encoche">encoche</option><option value="fin">fin</option></select></label>
    <label for="c-nom">nom<input type="text" id="c-nom" maxlength="24" placeholder="Ma fleur"></label>
-   <div class="cmds" style="margin-top:0"><button class="go" id="c-go">creer()</button></div>
+   <button class="btn go" id="c-go">creer()</button>
   </div>
-  <h4># aide</h4>
-  <div class="cmds">
-   <button data-c="accueil()">accueil()</button>
-   <button data-c="aide()">aide()</button>
-   <span class="c" id="m-record" style="align-self:center"></span>
+  <div class="pied">
+   <button class="btn" data-c="accueil()">revoir l’accueil</button>
+   <span class="c" id="m-record"></span>
   </div>
  </div>
 </aside>
 
 <div id="herbier" class="panneau" role="dialog" aria-modal="true" aria-label="Herbier"><div class="feuille">
- <div class="entete"><b>Herbier</b><span class="c" id="h-compte"></span><button class="icone fermer" aria-label="Fermer">✕</button></div>
+ <div class="entete"><span></span><div class="tt"><b>Herbier</b><span id="h-compte"></span></div><button class="ib fermer" aria-label="Fermer"><svg class="ic"><use href="#i-x"/></svg></button></div>
  <div class="outils">
-  <input id="h-recherche" type="search" placeholder="Chercher une fleur, un pays…" autocomplete="off" aria-label="Chercher">
-  <div id="h-filtres"></div>
+  <div class="recherche"><svg class="ic"><use href="#i-loupe"/></svg><input id="h-recherche" type="search" placeholder="Chercher une fleur, un pays…" autocomplete="off" aria-label="Chercher"></div>
+  <div class="defile"><div id="h-filtres"></div></div>
  </div>
  <div id="grille"></div>
  <div id="h-rien" hidden>Aucune fleur ne correspond.</div>
 </div></div>
 
 <div id="fiche" class="panneau" role="dialog" aria-modal="true" aria-labelledby="f-titre"><div class="feuille">
- <div class="entete"><b id="f-titre"></b><button class="icone fermer" aria-label="Fermer">✕</button></div>
+ <div class="entete"><span></span><div class="tt"><b id="f-titre"></b></div><button class="ib fermer" aria-label="Fermer"><svg class="ic"><use href="#i-x"/></svg></button></div>
  <div class="corps">
   <canvas id="f-img" class="toile" role="img" aria-label="La fleur en art ASCII"></canvas>
   <div>
-   <pre id="f-sortie"></pre>
-   <div class="cmds">
-    <button class="go" id="f-planter">planter_ici()</button>
-    <button id="f-autre">variante()</button>
-    <button id="f-fav" aria-pressed="false">♡ favori</button>
-    <button id="f-ecouter">♪ écouter()</button>
-    <button id="f-lien">lien()</button>
-    <button id="f-arracher" hidden>arracher()</button>
+   <pre id="f-sortie" class="code"></pre>
+   <div class="actions">
+    <button class="btn go large" id="f-planter">planter_ici()</button>
+    <button class="btn large" id="f-arracher" hidden>arracher()</button>
+    <button class="btn" id="f-autre">variante()</button>
+    <button class="btn" id="f-fav" aria-pressed="false">♡ favori</button>
+    <button class="btn" id="f-ecouter">♪ écouter()</button>
+    <button class="btn" id="f-lien">lien()</button>
    </div>
    <div class="voisines" id="f-voisines"></div>
   </div>
@@ -294,43 +365,46 @@ form#invite label{color:var(--vert);font-weight:800;flex:none}
 </div></div>
 
 <div id="accueil" class="panneau" role="dialog" aria-modal="true" aria-labelledby="a-titre"><div class="feuille">
- <div class="entete"><b id="a-titre">✿&#xFE0E; Bienvenue dans Flower World</b><button class="icone fermer" aria-label="Fermer">✕</button></div>
+ <div class="entete"><span></span><div class="tt"><b id="a-titre">Bienvenue</b></div><button class="ib fermer" aria-label="Fermer"><svg class="ic"><use href="#i-x"/></svg></button></div>
  <div class="corps">
   <canvas id="a-img" class="toile" role="img" aria-label="La fleur du jour en art ASCII"></canvas>
   <div>
    <section class="a-page">
-    <h3>70 fleurs, 65 pays</h3>
-    <p>Chaque fleur pousse caractère par caractère, comme dans un terminal. L’app marche aussi hors ligne.</p>
+    <h3>Flower World</h3>
+    <p>70 fleurs de 65 pays, qui poussent caractère par caractère. Aussi hors ligne.</p>
     <p class="c" id="a-jour"></p>
     <div id="a-regions"></div>
    </section>
    <section class="a-page" hidden>
     <h3>Comment jouer</h3>
     <ul class="gestes">
-     <li><b>touchez le sol</b> : une fleur pousse à cet endroit</li>
-     <li><b>touchez une fleur deux fois</b> : sa fiche et son histoire</li>
-     <li><b>▤ herbier</b> et <b>? quiz</b> : découvrez les 70 fleurs</li>
+     <li><svg class="ic"><use href="#i-main"/></svg><span><b>Touchez le sol</b><br>une fleur pousse à cet endroit</span></li>
+     <li><svg class="ic"><use href="#i-fleur"/></svg><span><b>Touchez une fleur deux fois</b><br>sa fiche et son histoire</span></li>
+     <li><svg class="ic"><use href="#i-livre"/></svg><span><b>Herbier et quiz</b><br>découvrez les 70 fleurs</span></li>
     </ul>
    </section>
    <section class="a-page" hidden>
     <h3>Votre carnet</h3>
-    <p class="c" id="a-carnet-txt"></p>
+    <p id="a-carnet-txt"></p>
     <div class="barre"><i id="a-barre"></i></div>
     <div class="chiffres"><div><b id="a-vus">0</b>découvertes</div><div><b id="a-fav">0</b>favoris</div><div><b id="a-rec">0</b>record quiz</div></div>
    </section>
-   <div class="a-nav"><span class="points"><i></i><i></i><i></i></span><button id="a-passer">passer</button><button class="go" id="a-suiv">suivant →</button></div>
   </div>
+ </div>
+ <div style="padding:0 24px calc(24px + var(--sb))">
+  <div class="points"><i></i><i></i><i></i></div>
+  <div class="a-nav"><button class="btn" id="a-passer">passer</button><button class="btn go" id="a-suiv">suivant</button></div>
  </div>
 </div></div>
 
 <div id="quiz" class="panneau" role="dialog" aria-modal="true" aria-label="Quiz"><div class="feuille">
- <div class="entete"><b>Quiz · d’où vient cette fleur ?</b><button class="icone fermer" aria-label="Fermer">✕</button></div>
+ <div class="entete"><span></span><div class="tt"><b>Quiz</b><span>d’où vient cette fleur ?</span></div><button class="ib fermer" aria-label="Fermer"><svg class="ic"><use href="#i-x"/></svg></button></div>
  <div class="corps">
   <canvas id="q-img" class="toile" role="img" aria-label="Fleur mystère en art ASCII"></canvas>
   <div>
-   <pre id="q-sortie"></pre>
+   <pre id="q-sortie" class="code"></pre>
    <div class="choix" id="q-choix"></div>
-   <div class="cmds"><button class="go" id="q-suivante">suivante()</button></div>
+   <button class="btn go" id="q-suivante">suivante()</button>
   </div>
  </div>
 </div></div>
@@ -455,6 +529,7 @@ async function ascii(svg, cols, rows) {
   return g;
 }
 
+const ic = n => '<svg class="ic" aria-hidden="true"><use href="#i-' + n + '"/></svg>';
 /* ---------- Un écran de caractères qui se remplit petit à petit ---------- */
 class Ecran {
   constructor(cv, o) {
@@ -769,7 +844,7 @@ function mettreAmbiance(a, dire) {
   ambiance = a; garder('jardin-ambiance', a);
   $('#scene').classList.toggle('jour', a === 'jour');
   presser('b-jour', a === 'jour'); presser('b-nuit', a === 'nuit');
-  $('#b-ambiance').textContent = a === 'jour' ? '☼' : '☾';
+  $('#b-ambiance').innerHTML = ic(a === 'jour' ? 'soleil' : 'lune');
   jardinEcran.refondre();
   if (dire) ecrire(a === 'jour' ? '<span class="c"># ☼ le soleil se lève sur le jardin</span>' : '<span class="c"># ☾ la nuit tombe, les lucioles s’allument</span>');
 }
@@ -777,7 +852,7 @@ function mettreAmbiance(a, dire) {
 function puces() {
   const b = (r, cls) => `<button ${cls || ''} data-c='region("${esc(r)}")' aria-pressed="${r === region}">${r === 'Tout' ? 'Tout le monde' : esc(r)}</button>`;
   $('#pop').innerHTML = ['Tout', ...REGIONS].map(r => b(r, 'role="menuitem"')).join('');
-  $('#b-region').innerHTML = '<b>●</b> ' + (region === 'Tout' ? 'Tout le monde' : esc(region)) + ' ▾';
+  $('#b-region').innerHTML = ic('globe') + '<span>' + (region === 'Tout' ? 'Tout le monde' : esc(region)) + '</span>' + ic('chev').replace('class="ic"', 'class="ic chev"');
 }
 $('#b-region').onclick = e => { e.stopPropagation(); $('#pop').classList.toggle('ouvert'); };
 document.addEventListener('click', e => { if (!e.target.closest('#pop, #b-region')) $('#pop').classList.remove('ouvert'); });
@@ -871,7 +946,7 @@ document.addEventListener('visibilitychange', () => { const c = musique.ctx; if 
 
 /* ---------- Mode zen ---------- */
 let zenId = null, sonZen = lire('jardin-zen-son', true);
-function majSon() { $('#zen-son').textContent = sonZen ? '♪' : '♪̸'; $('#zen-son').setAttribute('aria-label', sonZen ? 'Couper la musique' : 'Remettre la musique'); $('#zen-son').style.textDecoration = sonZen ? 'none' : 'line-through'; }
+function majSon() { $('#zen-son').innerHTML = ic(sonZen ? 'note' : 'muet'); $('#zen-son').setAttribute('aria-label', sonZen ? 'Couper la musique' : 'Remettre la musique'); }
 function reveil() { const c = $('#zen-ctl'); c.classList.add('reveil'); clearTimeout(reveil.t); reveil.t = setTimeout(() => c.classList.remove('reveil'), 2500); }
 function zen(on) {
   on = on ?? !$('.app').classList.contains('zen');
@@ -901,12 +976,12 @@ function accueilPage(p) {
   aPage = p;
   $$('.a-page').forEach((s, i) => s.hidden = i !== p);
   $$('.points i').forEach((d, i) => d.classList.toggle('on', i === p));
-  $('#a-suiv').textContent = p === 2 ? 'commencer()' : 'suivant →';
+  $('#a-suiv').textContent = p === 2 ? 'commencer' : 'suivant';
   $('#a-passer').hidden = p === 2;
 }
 function accueil() {
   const f = fleurDuJour();
-  $('#a-jour').innerHTML = '☼ fleur du jour : <span class="s">' + esc(f.nom) + '</span> · ' + esc(f.pays);
+  $('#a-jour').innerHTML = ic('soleil') + 'Fleur du jour : <span class="s">' + esc(f.nom) + '</span> · ' + esc(f.pays);
   $('#a-regions').innerHTML = REGIONS.map(r => '<span>' + esc(r) + ' <b>' + FLEURS.filter(x => x.region === r).length + '</b></span>').join('');
   const rec = lire('jardin-quiz-record', 0);
   $('#a-vus').textContent = vus.size; $('#a-fav').textContent = favoris.size; $('#a-rec').textContent = rec;
@@ -928,8 +1003,8 @@ function menu(on) {
   $('#menu').classList.toggle('ouvert', on); $('#voile').classList.toggle('ouvert', on);
   $('#menu').setAttribute('aria-hidden', !on);
   const rec = lire('jardin-quiz-record', 0);
-  $('#m-record').textContent = rec ? '# record : ' + rec : '';
-  if (on) $('#fermer-menu').focus();
+  $('#m-record').textContent = rec ? 'record du quiz : ' + rec : '';
+  if (on) $('#menu').focus({preventScroll: true});
 }
 $('#voile').onclick = () => menu(false);
 $('#fermer-menu').onclick = () => menu(false);
@@ -947,7 +1022,8 @@ $('#c-go').onclick = () => {
 };
 
 /* ---------- Panneaux ---------- */
-function panneau(id, on) { if (id === 'fiche' && !on && window.speechSynthesis) speechSynthesis.cancel(); $('#' + id).classList.toggle('ouvert', on); if (on) $('#' + id + ' .fermer').focus(); }
+function panneau(id, on) { if (id === 'fiche' && !on && window.speechSynthesis) speechSynthesis.cancel(); $('#' + id).classList.toggle('ouvert', on); if (on) $('#' + id + ' .feuille').focus({preventScroll: true}); }
+$$('.feuille, #menu').forEach(f => f.tabIndex = -1);
 $$('.panneau').forEach(p => {
   p.addEventListener('click', e => { if (e.target === p || e.target.closest('.fermer')) panneau(p.id, false); });
 });
@@ -970,7 +1046,7 @@ function grille() {
   $('#grille').innerHTML = groupes.map(r => {
     const l = tout().filter(f => f.region === r && ok(f)); n += l.length;
     if (!l.length) return '';
-    return `<h3 class="region-titre"># ${esc(r)}</h3>` + l.map(f =>
+    return `<h3 class="region-titre">${esc(r)}</h3>` + l.map(f =>
       `<button class="carte" data-id="${esc(f.id)}"><canvas aria-hidden="true"></canvas><b>${esc(f.nom)}</b><span>${esc(f.pays)}</span>${favoris.has(f.id) ? '<i class="coeur">♥&#xFE0E;</i>' : ''}${vus.has(f.id) ? '<i class="vu" title="découverte">✓</i>' : ''}</button>`).join('');
   }).join('');
   $('#h-rien').hidden = n > 0;
@@ -1008,7 +1084,7 @@ function ouvrir(f, v, plante) {
   $('#f-fav').setAttribute('aria-pressed', fav); $('#f-fav').textContent = fav ? '♥\uFE0E favori' : '♡ favori';
   $('#f-arracher').hidden = !ficheP;
   const vois = melange(FLEURS.filter(x => x.region === f.region && x !== f)).sort((x, y) => vus.has(x.id) - vus.has(y.id)).slice(0, 4);
-  $('#f-voisines').innerHTML = vois.length ? '# aussi en ' + esc(f.region) + ' :<div>' + vois.map(x => `<button data-id="${esc(x.id)}">${esc(x.nom)}${vus.has(x.id) ? '<i>✓</i>' : ''}</button>`).join('') + '</div>' : '';
+  $('#f-voisines').innerHTML = vois.length ? 'Aussi en ' + esc(f.region) + '<div>' + vois.map(x => `<button data-id="${esc(x.id)}">${esc(x.nom)}${vus.has(x.id) ? '<i>✓</i>' : ''}</button>`).join('') + '</div>' : '';
   if (window.speechSynthesis) speechSynthesis.cancel();
   $('#f-planter').hidden = !!ficheP;
   panneau('fiche', true);
@@ -1306,7 +1382,7 @@ $('#b-console').onclick = () => console_(!$('.app').classList.contains('console-
 console_(lire('jardin-console', false));
 
 const fj = fleurDuJour();
-$('#b-jour-fleur').innerHTML = '☼ <span class="c lbl">du jour :</span> ' + esc(fj.nom);
+$('#b-jour-fleur').innerHTML = ic('soleil') + '<span><span class="lbl">Du jour · </span>' + esc(fj.nom) + '</span>';
 majCarnet(); savoir();
 ecrire('<span class="c"># Flower World · ' + FLEURS.length + ' fleurs · aide() pour toutes les commandes</span>', true);
 puces();
