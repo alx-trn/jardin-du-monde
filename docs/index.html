@@ -197,6 +197,29 @@ pre.code{margin:0;padding:12px 14px;white-space:pre-wrap;font-size:13px;line-hei
 #h-rien{padding:32px 20px;text-align:center;color:var(--mute)}
 
 /* quiz */
+.segment{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin-bottom:12px;border:1px solid var(--line);border-radius:var(--r1);background:var(--code)}
+.segment button{height:32px;border:0;border-radius:7px;background:none;color:var(--mute);font-size:12px}
+.segment button[aria-pressed=true]{background:var(--s3);color:var(--ink)}
+#quiz.inverse .feuille{max-width:620px}
+#quiz.inverse .corps{grid-template-columns:1fr}
+#quiz.inverse #q-img{display:none}
+.choix .mini{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 8px}
+.choix .mini canvas{display:block;width:100%;max-width:120px;aspect-ratio:200/260;border-radius:var(--r1);background:#010409}
+.choix .mini span{font-size:12px}
+/* mes jardins */
+#jardins .feuille{max-width:540px}
+.pile{display:grid;gap:12px;padding:20px 24px calc(24px + var(--sb))}
+.j-form{display:flex;gap:8px}
+#j-nom{flex:1;height:var(--h);font-size:16px;background:var(--code);border:1px solid var(--line);border-radius:var(--r1);padding:0 12px;color:var(--ink)}
+#j-nom:focus{border-color:var(--vert);outline:0}
+#j-liste{display:grid;gap:8px}
+.jl{display:grid;grid-template-columns:minmax(0,1fr) auto var(--h);align-items:center;gap:8px;padding:10px 10px 10px 14px;border:1px solid var(--line);border-radius:var(--r2);background:var(--s2)}
+.jl .jt{display:flex;flex-direction:column;line-height:1.35;overflow:hidden}
+.jl .jt b{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jl .jt span{font-size:11.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jl .ib .ic{width:16px;height:16px}
+.j-vide{padding:20px 12px;text-align:center;color:var(--mute);border:1px dashed var(--line2);border-radius:var(--r2);font-size:13px}
+#j-partager{width:100%}
 .choix{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
 .choix button{min-height:52px;padding:6px 10px;border-radius:var(--r1);border:1px solid var(--line);background:var(--s2);color:var(--ink);font-size:13px;text-align:center}
 .choix button:hover:not(:disabled){border-color:var(--line2);background:var(--s3)}
@@ -309,6 +332,9 @@ pre.code{margin:0;padding:12px 14px;white-space:pre-wrap;font-size:13px;line-hei
   <div class="grille3">
    <button class="btn" data-c="bouquet()">bouquet()</button>
    <button class="btn" data-c="favoris()">favoris()</button>
+   <button class="btn" data-c="hasard()">hasard()</button>
+   <button class="btn" data-c="jardins()">jardins()</button>
+   <button class="btn" data-c="partager()">partager()</button>
    <button class="btn" data-c="photo()">photo()</button>
    <button class="btn" data-c="annuler()">annuler()</button>
    <button class="btn" data-c="vider()">vider()</button>
@@ -397,11 +423,21 @@ pre.code{margin:0;padding:12px 14px;white-space:pre-wrap;font-size:13px;line-hei
  </div>
 </div></div>
 
+<div id="jardins" class="panneau" role="dialog" aria-modal="true" aria-label="Mes jardins"><div class="feuille">
+ <div class="entete"><span></span><div class="tt"><b>Mes jardins</b><span id="j-compte"></span></div><button class="ib fermer" aria-label="Fermer"><svg class="ic"><use href="#i-x"/></svg></button></div>
+ <div class="pile">
+  <form class="j-form" id="j-form" autocomplete="off"><input id="j-nom" maxlength="24" placeholder="Nom du jardin" aria-label="Nom du jardin"><button class="btn go" type="submit">enregistrer</button></form>
+  <div id="j-liste"></div>
+  <button class="btn" id="j-partager">partager le jardin actuel</button>
+ </div>
+</div></div>
+
 <div id="quiz" class="panneau" role="dialog" aria-modal="true" aria-label="Quiz"><div class="feuille">
- <div class="entete"><span></span><div class="tt"><b>Quiz</b><span>d’où vient cette fleur ?</span></div><button class="ib fermer" aria-label="Fermer"><svg class="ic"><use href="#i-x"/></svg></button></div>
+ <div class="entete"><span></span><div class="tt"><b>Quiz</b><span id="q-sous">d’où vient cette fleur ?</span></div><button class="ib fermer" aria-label="Fermer"><svg class="ic"><use href="#i-x"/></svg></button></div>
  <div class="corps">
   <canvas id="q-img" class="toile" role="img" aria-label="Fleur mystère en art ASCII"></canvas>
   <div>
+   <div class="segment" id="q-mode" role="group" aria-label="Mode du quiz"><button data-m="fleur">fleur → pays</button><button data-m="pays">pays → fleur</button></div>
    <pre id="q-sortie" class="code"></pre>
    <div class="choix" id="q-choix"></div>
    <button class="btn go" id="q-suivante">suivante()</button>
@@ -782,6 +818,74 @@ function sauverAuto() {
   const plantes = jardinEcran.plantes.filter(p => p.place).map(p => ({id: p.f.id, v: p.v, x: +p.xf.toFixed(3), p: +p.prof.toFixed(3)}));
   garder('jardin-sauve', {plantes, quand: Date.now()});
 }
+/* ---------- Partager un jardin par lien ---------- */
+const b36 = (n, l) => Math.max(0, n).toString(36).padStart(l, '0').slice(-l);
+const plantesActuelles = () => jardinEcran.plantes.filter(p => p.place).map(p => ({id: p.f.id, v: p.v, x: +p.xf.toFixed(3), p: +p.prof.toFixed(3)}));
+function coder(pl) {
+  return pl.map(q => [FLEURS.findIndex(f => f.id === q.id), q]).filter(([i]) => i >= 0)
+    .map(([i, q]) => b36(i, 2) + b36(Math.min(35, q.v || 0), 1) + b36(Math.round(q.x * 1000), 2) + b36(Math.round(q.p * 35), 1)).join('');
+}
+function decoder(s) {
+  const out = [];
+  for (let k = 0; k + 6 <= s.length && out.length < 30; k += 6) {
+    const f = FLEURS[parseInt(s.slice(k, k + 2), 36)]; if (!f) continue;
+    out.push({id: f.id, v: Math.min(f.svg.length - 1, parseInt(s[k + 2], 36) || 0), x: Math.min(1, (parseInt(s.slice(k + 3, k + 5), 36) || 0) / 1000), p: (parseInt(s[k + 5], 36) || 0) / 35});
+  }
+  return out;
+}
+function poser(pl) {
+  memo(); jardinEcran.vider();
+  pl.forEach((q, i) => { const f = tout().find(x => x.id === q.id); if (f) jardinEcran.ajouter(f, q.v || 0, q.x, q.p, i * 120, 1); });
+}
+function copier(url, quoi) {
+  const ok = () => ecrire('<span class="ok">[OK]</span> ' + quoi + ' copié');
+  const non = () => ecrire('<span class="c"># ' + esc(url) + '</span>');
+  try { navigator.clipboard.writeText(url).then(ok, non); } catch (e) { non(); }
+}
+function partager() {
+  const code = coder(plantesActuelles());
+  if (!code) return ecrire('<span class="c"># le jardin est vide : plantez d’abord quelques fleurs</span>');
+  const url = location.href.split('#')[0] + '#j=' + code;
+  if (navigator.share) navigator.share({title: 'Mon jardin Flower World', text: 'Regarde mon jardin de fleurs du monde', url}).then(() => ecrire('<span class="ok">[OK]</span> jardin partagé'), () => {});
+  else copier(url, 'lien du jardin');
+}
+function routeJardin() {
+  const m = location.hash.match(/^#j=([0-9a-z]+)$/); if (!m) return false;
+  const pl = decoder(m[1]); if (!pl.length) return false;
+  poser(pl);
+  toast('Jardin partagé · ' + pl.length + ' fleurs');
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  return true;
+}
+addEventListener('hashchange', routeJardin);
+
+/* ---------- Mes jardins ---------- */
+let collection = lire('jardin-collection', []);
+const quand = t => new Date(t).toLocaleDateString('fr-FR', {day: 'numeric', month: 'short'});
+function jardinsUI() {
+  $('#j-compte').textContent = collection.length + ' / 8 enregistrés';
+  $('#j-liste').innerHTML = collection.length ? collection.map((c, i) => {
+    const noms = [...new Set(c.plantes.map(q => (tout().find(f => f.id === q.id) || {}).nom).filter(Boolean))].slice(0, 3).join(', ');
+    return `<div class="jl"><div class="jt"><b>${esc(c.nom)}</b><span>${c.plantes.length} fleurs · ${quand(c.quand)} · ${esc(noms)}</span></div>` +
+      `<button class="btn" data-ouvrir="${i}">ouvrir</button><button class="ib" data-suppr="${i}" aria-label="Supprimer ${esc(c.nom)}">${ic('x')}</button></div>`;
+  }).join('') : '<div class="j-vide">Aucun jardin enregistré.<br>Donnez un nom au jardin actuel pour le garder.</div>';
+}
+function enregistrer(nom) {
+  const plantes = plantesActuelles();
+  if (!plantes.length) return ecrire('<span class="c"># le jardin est vide</span>');
+  nom = (nom || 'Jardin ' + (collection.length + 1)).trim().slice(0, 24);
+  collection = [{nom, quand: Date.now(), plantes}, ...collection.filter(c => c.nom !== nom)].slice(0, 8);
+  garder('jardin-collection', collection); jardinsUI();
+  ecrire('<span class="ok">[OK]</span> « ' + esc(nom) + ' » enregistré · jardins() pour le rouvrir');
+}
+$('#j-form').onsubmit = e => { e.preventDefault(); enregistrer($('#j-nom').value); $('#j-nom').value = ''; };
+$('#j-liste').onclick = e => {
+  const o = e.target.closest('[data-ouvrir]'), s = e.target.closest('[data-suppr]');
+  if (o) { const c = collection[+o.dataset.ouvrir]; poser(c.plantes); panneau('jardins', false); toast('« ' + esc(c.nom) + ' »'); }
+  if (s) { collection.splice(+s.dataset.suppr, 1); garder('jardin-collection', collection); jardinsUI(); }
+};
+$('#j-partager').onclick = () => partager();
+
 function restaurer() {
   const s = lire('jardin-sauve', null);
   if (!s || !Array.isArray(s.plantes) || !s.plantes.length) return false;
@@ -1119,30 +1223,56 @@ $('#f-lien').onclick = () => {
 /* Le quiz */
 const quizEcran = new Ecran($('#q-img'), {fs: w => w < 320 ? 5 : 6, duree: 2600, dims: e => [e.cols, e.rows]});
 let quizF = null, serie = 0;
+let quizMode = lire('jardin-quiz-mode', 'fleur');
+const question = () => quizMode === 'pays'
+  ? '<span class="c"># quelle fleur vient de</span> <span class="s">' + esc(quizF.pays) + '</span> <span class="c">?</span>'
+  : '<span class="c"># touchez le bon pays</span>';
 function quizSortie(msg) {
   const rec = lire('jardin-quiz-record', 0);
-  $('#q-sortie').innerHTML = '<span class="v">serie</span>=<span class="o">' + serie + '</span>  <span class="v">record</span>=<span class="o">' + rec + '</span>' + (msg ? '\n' + msg : '\n<span class="c"># touchez le bon pays</span>');
+  $('#q-sortie').innerHTML = '<span class="v">serie</span>=<span class="o">' + serie + '</span>  <span class="v">record</span>=<span class="o">' + rec + '</span>\n' + (msg || question());
 }
+function majSegment() {
+  $$('#q-mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === quizMode));
+  $('#quiz').classList.toggle('inverse', quizMode === 'pays');
+  $('#q-sous').textContent = quizMode === 'pays' ? 'quelle fleur vient de ce pays ?' : 'd’où vient cette fleur ?';
+}
+$('#q-mode').onclick = e => { const b = e.target.closest('[data-m]'); if (!b || b.dataset.m === quizMode) return; quizMode = b.dataset.m; garder('jardin-quiz-mode', quizMode); serie = 0; quiz(); };
+const estBon = x => quizMode === 'pays' ? x.dataset.id === quizF.id : x.dataset.pays === quizF.pays;
 function quiz() {
+  majSegment();
   quizF = choix(FLEURS.filter(f => f !== quizF));
-  const autres = melange([...new Set(FLEURS.map(f => f.pays))].filter(p => p !== quizF.pays)).slice(0, 3);
-  $('#q-choix').innerHTML = melange([quizF.pays, ...autres]).map(p => `<button data-pays="${esc(p)}">${esc(p)}</button>`).join('');
-  quizSortie('');
-  panneau('quiz', true);
-  quizEcran.taille().then(() => { quizEcran.vider(); quizEcran.ajouter(quizF, Math.floor(Math.random() * quizF.svg.length), .5, 0, 150); });
+  if (quizMode === 'pays') {
+    const vus_ = new Set([quizF.pays]), autres = [];
+    for (const f of melange(FLEURS)) { if (autres.length === 3) break; if (!vus_.has(f.pays)) { vus_.add(f.pays); autres.push(f); } }
+    const opts = melange([quizF, ...autres]);
+    $('#q-choix').innerHTML = opts.map(f => `<button class="mini" data-id="${esc(f.id)}"><canvas aria-hidden="true"></canvas><span>${esc(f.nom)}</span></button>`).join('');
+    quizSortie('');
+    panneau('quiz', true);
+    const toiles = $$('#q-choix canvas');
+    let i = 0;
+    const suite = () => { const c = toiles[i]; if (!c || !c.isConnected) return; const f = opts[i++]; const e = new Ecran(c, optCarte); e.taille().then(() => { e.ajouter(f, 0, .5, 0, 0); setTimeout(suite, 60); }); };
+    setTimeout(suite, 30);
+  } else {
+    const autres = melange([...new Set(FLEURS.map(f => f.pays))].filter(p => p !== quizF.pays)).slice(0, 3);
+    $('#q-choix').innerHTML = melange([quizF.pays, ...autres]).map(p => `<button data-pays="${esc(p)}">${esc(p)}</button>`).join('');
+    quizSortie('');
+    panneau('quiz', true);
+    quizEcran.taille().then(() => { quizEcran.vider(); quizEcran.ajouter(quizF, Math.floor(Math.random() * quizF.svg.length), .5, 0, 150); });
+  }
 }
 $('#q-choix').onclick = e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return;
-  const bon = b.dataset.pays === quizF.pays;
+  const bon = estBon(b);
   decouvrir(quizF);
-  $$('#q-choix button').forEach(x => { x.disabled = true; if (x.dataset.pays === quizF.pays) x.classList.add('bon'); });
+  $$('#q-choix button').forEach(x => { x.disabled = true; if (estBon(x)) x.classList.add('bon'); });
+  const rappel = quizMode === 'pays' ? esc(quizF.nom) + ', ' + esc(quizF.pays) : esc(quizF.nom);
   if (bon) {
     serie++;
     if (serie > lire('jardin-quiz-record', 0)) garder('jardin-quiz-record', serie);
-    quizSortie('<span class="ok">[OK]</span> Bravo ! ' + esc(quizF.nom) + '\n<span class="c"># ' + esc(quizF.fait) + '</span>');
+    quizSortie('<span class="ok">[OK]</span> Bravo ! ' + rappel + '\n<span class="c"># ' + esc(quizF.fait) + '</span>');
   } else {
     b.classList.add('faux'); serie = 0;
-    quizSortie('<span class="k">Raté</span> : c’était ' + str(quizF.pays) + ' · ' + esc(quizF.nom) + '\n<span class="c"># ' + esc(quizF.fait) + '</span>');
+    quizSortie('<span class="k">Raté</span> : c’était ' + (quizMode === 'pays' ? esc(quizF.nom) : str(quizF.pays) + ' · ' + esc(quizF.nom)) + '\n<span class="c"># ' + esc(quizF.fait) + '</span>');
   }
 };
 $('#q-suivante').onclick = quiz;
@@ -1233,7 +1363,8 @@ const COMMANDES = {
      ['vent() pluie() automne()', 'la météo du jardin'], ['jour() nuit() ambiance()', 'l’ambiance'], ['tour()', 'tour du monde, une fleur après l’autre'],
      ['region("Asie")', 'Europe, Asie, Afrique, Amériques, Océanie, Tout'], ['fiche("sakura")', 'la fiche d’une fleur'], ['quiz()', 'devinez le pays'],
      ['creer(couleur="bleu", petales=7)', 'inventez une fleur'], ['herbier()', 'toutes les fleurs, avec recherche'], ['photo()', 'une image du jardin'],
-     ['carnet()', 'vos découvertes, région par région'], ['zen()', 'plein écran, musique douce, le jardin pousse tout seul'], ['accueil()', 'l’écran de bienvenue'],
+     ['carnet()', 'vos découvertes, région par région'], ['partager()', 'envoie un lien vers votre jardin'],
+     ['enregistrer("Printemps")', 'garde le jardin sous un nom'], ['jardins()', 'vos jardins enregistrés'], ['quiz_pays()', 'un pays, trouvez sa fleur'], ['zen()', 'plein écran, musique douce, le jardin pousse tout seul'], ['accueil()', 'l’écran de bienvenue'],
      ['vider() effacer()', 'vide le jardin / la console']]
       .forEach(([c, d]) => ecrire('  <span class="f">' + esc(c).replace(/(&quot;[^&]*&quot;)/g, '<span class="s">$1</span>') + '</span>  <span class="c"># ' + esc(d) + '</span>', true));
     ecrire('<span class="c"># astuce : touchez le sol pour semer, touchez une fleur deux fois pour sa fiche</span>', true);
@@ -1332,6 +1463,10 @@ const COMMANDES = {
   liste() { COMMANDES.herbier(); },
   menu() { menu(); },
   carnet,
+  partager,
+  jardins() { jardinsUI(); panneau('jardins', true); },
+  enregistrer(a) { enregistrer(args(a).pos[0] || args(a).kw.nom); },
+  quiz_pays() { quizMode = 'pays'; garder('jardin-quiz-mode', quizMode); quiz(); },
   zen() { zen(); },
   accueil,
   effacer() { con.innerHTML = ''; },
@@ -1391,7 +1526,7 @@ const routeFiche = () => { const m = location.hash.match(/^#fiche-([\w-]+)$/); c
 addEventListener('hashchange', routeFiche);
 const demarrer = async () => {
   await jardinEcran.taille();
-  if (!restaurer()) executer('planter()');
+  if (!routeJardin() && !restaurer()) executer('planter()');
   if (!lire('jardin-bienvenue', 0) && !location.hash) accueil();
   routeFiche();
 };

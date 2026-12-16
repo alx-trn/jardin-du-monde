@@ -1,5 +1,5 @@
 // Service worker du Jardin du monde : garde les fichiers pour le hors-ligne.
-const CACHE = 'jardin-du-monde-9.0-1-4-0a537a';
+const CACHE = 'jardin-du-monde-10.0-1-4-2f15e8';
 const FICHIERS = ['./', 'index.html', 'manifest.webmanifest', 'icone-180.png', 'icone-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FICHIERS)).then(() => self.skipWaiting()));

@@ -11,6 +11,6 @@ python3 jardin_du_monde.py --graine 2027 --variantes 8
 python3 jardin_du_monde.py --liste
 ```
 
-Dans la page, tapez `aide()` ou ouvrez le menu : `planter()`, `bouquet("sakura", "lotus")`, `vent()`, `jour()`, `nuit()`, `pluie()`, `automne()`, `quiz()`, `creer(couleur="bleu", petales=7)`, `sauver()`, `photo()`, `herbier()`, `favoris()`, `fleur_du_jour()`, `carnet()`, `zen()` (avec musique douce), `accueil()`, `annuler()`… Dans une fiche, `♪ écouter()` lit la fleur à voix haute. Touchez le sol pour semer une fleur.
+Dans la page, tapez `aide()` ou ouvrez le menu : `planter()`, `bouquet("sakura", "lotus")`, `vent()`, `jour()`, `nuit()`, `pluie()`, `automne()`, `quiz()`, `creer(couleur="bleu", petales=7)`, `sauver()`, `photo()`, `herbier()`, `favoris()`, `fleur_du_jour()`, `carnet()`, `zen()` (avec musique douce), `accueil()`, `partager()` (lien vers votre jardin), `enregistrer("nom")` et `jardins()`, `quiz_pays()`, `annuler()`… Dans une fiche, `♪ écouter()` lit la fleur à voix haute. Touchez le sol pour semer une fleur.
 
 Sur iPhone : ouvrir le site dans Safari, Partager, « Sur l’écran d’accueil ». Il marche ensuite en mode avion.
