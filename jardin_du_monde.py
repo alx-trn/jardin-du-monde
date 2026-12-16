@@ -40,7 +40,7 @@ import sys
 import webbrowser
 import zlib
 
-VERSION = "10.0"
+VERSION = "11.0"
 
 # ---------------------------------------------------------------------------
 # Petits outils
@@ -1273,7 +1273,6 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 
 /* ---------- cadre de l'appli ---------- */
 .app{position:relative;display:flex;flex-direction:column;height:100vh;height:100dvh;max-width:1240px;margin:0 auto;background:var(--app);overflow:hidden}
-@media(min-width:760px){body{padding:16px}.app{height:calc(100vh - 32px);height:calc(100dvh - 32px);border:1px solid var(--line);border-radius:var(--r3);box-shadow:0 30px 80px #000c}}
 
 /* ---------- en-tête : ambiance | marque centrée | menu ---------- */
 .haut{flex:none;display:grid;grid-template-columns:var(--h) 1fr var(--h);align-items:center;gap:12px;
@@ -1502,6 +1501,97 @@ pre.code{margin:0;padding:12px 14px;white-space:pre-wrap;font-size:13px;line-hei
  .outils{padding:12px 16px 4px}
  #grille{grid-template-columns:repeat(2,minmax(0,1fr));padding:8px 16px calc(20px + var(--sb))}
 }
+/* =========================================================
+   Grands écrans (le téléphone, < 641 px, reste tel quel)
+   ========================================================= */
+/* tablette : appli bord à bord, onglets centrés */
+@media(min-width:641px){
+ .haut{padding-top:calc(14px + var(--st))}
+ .marque b{font-size:20px}
+ .sous{padding-top:14px;padding-bottom:14px}
+ .onglets{justify-content:center;grid-template-columns:repeat(5,minmax(0,112px));padding-top:8px;padding-bottom:calc(8px + var(--sb))}
+ #savoir{padding-top:14px;padding-bottom:14px}
+ #grille{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+}
+/* ordinateur : cadre, rail de navigation vertical à gauche */
+@media(min-width:1024px){
+ body{padding:16px}
+ .app{height:calc(100vh - 32px);height:calc(100dvh - 32px);max-width:1440px;border:1px solid var(--line);border-radius:var(--r3);box-shadow:0 30px 80px #000c;
+  display:grid;grid-template-columns:88px minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto;
+  grid-template-areas:"rail haut" "rail sous" "rail scene" "rail savoir" "rail tiroir"}
+ .haut{grid-area:haut;padding:16px 20px 0}
+ .sous{grid-area:sous;padding:14px 20px 16px}
+ #scene{grid-area:scene;min-height:0}
+ #savoir{grid-area:savoir;padding:14px 32px}
+ #tiroir{grid-area:tiroir;padding:12px 20px}
+ .onglets{grid-area:rail;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:16px 10px;border-top:0;border-right:1px solid var(--line);background:#05080b}
+ .onglets button{height:64px;margin:0;flex:none}
+ .onglets .badge{left:calc(100% - 2px)}
+ .panneau .corps{grid-template-columns:320px minmax(0,1fr)}
+}
+/* grand écran */
+@media(min-width:1440px){
+ body{padding:24px;font-size:15px}
+ .app{height:calc(100vh - 48px);height:calc(100dvh - 48px);max-width:1760px;grid-template-columns:96px minmax(0,1fr)}
+ .haut{padding:20px 28px 0}
+ .marque b{font-size:22px}
+ .marque span{font-size:12px}
+ :root{--h:44px;--pil:40px}
+ .pil{font-size:13.5px;padding:0 18px}
+ .sous{padding:16px 28px 18px}
+ #savoir{font-size:13.5px;padding:16px 40px}
+ #savoir-txt{max-width:900px}
+ .onglets button{height:72px;font-size:12px}
+ .onglets .ic{width:24px;height:24px}
+ .feuille{max-width:960px}
+ #herbier .feuille{max-width:1400px}
+ #grille{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px;padding-left:28px;padding-right:28px}
+ .panneau .corps{grid-template-columns:360px minmax(0,1fr);gap:32px;padding:32px}
+ pre.code{font-size:14px}
+}
+/* très grand écran : toute la largeur */
+@media(min-width:1920px){
+ body{padding:32px}
+ .app{height:calc(100vh - 64px);height:calc(100dvh - 64px);max-width:none;grid-template-columns:104px minmax(0,1fr)}
+ #savoir-txt{max-width:1040px}
+ #herbier .feuille{max-width:1640px}
+}
+/* écran 2K / 4K */
+@media(min-width:2200px){
+ body{padding:40px;font-size:16px}
+ .app{height:calc(100vh - 80px);height:calc(100dvh - 80px);grid-template-columns:120px minmax(0,1fr)}
+ :root{--h:52px;--pil:46px}
+ .ib .ic{width:24px;height:24px}
+ .haut{padding:28px 36px 0}
+ .marque b{font-size:28px}.marque b .ic{width:24px;height:24px}
+ .marque span{font-size:14px}
+ .pil{font-size:16px;padding:0 22px}.pil .ic{width:20px;height:20px}
+ .sous{padding:20px 36px 24px}
+ #savoir{font-size:16px;padding:20px 48px}
+ #savoir .titre .lab{font-size:12.5px}
+ #savoir-txt{max-width:1300px}
+ .onglets button{height:88px;font-size:14px}
+ .onglets .icw{width:30px;height:30px}.onglets .ic{width:30px;height:30px}
+ .onglets .badge{font-size:11.5px;height:20px;line-height:20px}
+}
+/* écran large mais peu haut (ordinateur portable 13") */
+@media(min-width:1024px) and (max-height:760px){
+ body{padding:10px}
+ .app{height:calc(100vh - 20px);height:calc(100dvh - 20px)}
+ .haut{padding-top:10px}
+ .sous{padding-top:10px;padding-bottom:10px}
+ #savoir{padding-top:10px;padding-bottom:10px}
+ .onglets button{height:56px}
+}
+
+/* =========================================================
+   Mode zen : tout l'écran, rien d'autre que le jardin
+   ========================================================= */
+body.zen-on{padding:0!important;background:#010409}
+body.zen-on .app{display:flex;max-width:none;height:100vh;height:100dvh;border:0;border-radius:0;box-shadow:none}
+.zen #scene{flex:1}
+.zen #scene.calme,.zen #scene.calme #ecran{cursor:none}
+
 @keyframes monte{from{transform:translateY(40px)}to{transform:none}}
 @media(max-height:520px){.onglets button{height:44px}.onglets .lab{display:none}#console{height:3.2em}}
 @media (prefers-reduced-motion:reduce){.feuille{animation:none}}
@@ -1946,7 +2036,7 @@ const HAUT = 0.2;
 let sauveId = 0;
 const taillePx = e => Math.min(Math.max(e.w < 600 ? e.w * 0.42 : 165, e.w * 0.2), 290);
 const jardinEcran = new Ecran($('#ecran'), {
-  fs: w => w < 600 ? 6 : w < 1000 ? 7 : 8,
+  fs: w => w < 600 ? 6 : w < 1000 ? 7 : w < 1400 ? 8 : w < 1800 ? 9 : w < 2200 ? 10 : w < 2800 ? 12 : 14,
   haut: HAUT, duree: 1600, touffe: true, marge: 2, ecart: 2, placer: true,
   change() { compte(); clearTimeout(sauveId); sauveId = setTimeout(sauverAuto, 700); },
   dims(e, p) {
@@ -2284,11 +2374,37 @@ document.addEventListener('visibilitychange', () => { const c = musique.ctx; if 
 /* ---------- Mode zen ---------- */
 let zenId = null, sonZen = lire('jardin-zen-son', true);
 function majSon() { $('#zen-son').innerHTML = ic(sonZen ? 'note' : 'muet'); $('#zen-son').setAttribute('aria-label', sonZen ? 'Couper la musique' : 'Remettre la musique'); }
-function reveil() { const c = $('#zen-ctl'); c.classList.add('reveil'); clearTimeout(reveil.t); reveil.t = setTimeout(() => c.classList.remove('reveil'), 2500); }
+function reveil() {
+  const c = $('#zen-ctl'), s = $('#scene'); c.classList.add('reveil'); s.classList.remove('calme');
+  clearTimeout(reveil.t); reveil.t = setTimeout(() => { c.classList.remove('reveil'); s.classList.add('calme'); }, 2500);
+}
+/* plein écran + écran qui ne s'éteint pas pendant le zen */
+let veille = null;
+function pleinEcran(on) {
+  const d = document, el = d.documentElement;
+  try {
+    if (on && !(d.fullscreenElement || d.webkitFullscreenElement)) {
+      const f = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (f) { const r = f.call(el, {navigationUI: 'hide'}); if (r && r.catch) r.catch(() => {}); }
+    } else if (!on && (d.fullscreenElement || d.webkitFullscreenElement)) {
+      const f = d.exitFullscreen || d.webkitExitFullscreen; if (f) { const r = f.call(d); if (r && r.catch) r.catch(() => {}); }
+    }
+  } catch (e) {}
+  try {
+    if (on && navigator.wakeLock && !veille) navigator.wakeLock.request('screen').then(v => { veille = v; v.addEventListener('release', () => { veille = null; }); }, () => {});
+    if (!on && veille) { veille.release(); veille = null; }
+  } catch (e) {}
+}
+const quitteEcran = () => { if (!(document.fullscreenElement || document.webkitFullscreenElement) && $('.app').classList.contains('zen')) zen(false); };
+document.addEventListener('fullscreenchange', quitteEcran);
+document.addEventListener('webkitfullscreenchange', quitteEcran);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && $('.app').classList.contains('zen') && navigator.wakeLock && !veille) pleinEcran(true); });
 function zen(on) {
   on = on ?? !$('.app').classList.contains('zen');
   $('.app').classList.toggle('zen', on);
+  document.body.classList.toggle('zen-on', on);
   $('#zen-ctl').hidden = !on;
+  pleinEcran(on);
   clearInterval(zenId); zenId = null;
   if (on) {
     $$('.panneau.ouvert').forEach(p => panneau(p.id, false)); menu(false);
@@ -2305,6 +2421,7 @@ $('#zen-son').onclick = e => {
   if (sonZen) musique.demarrer(); else musique.arreter();
 };
 $('#scene').addEventListener('pointerdown', () => { if ($('.app').classList.contains('zen')) reveil(); });
+$('#scene').addEventListener('mousemove', () => { if ($('.app').classList.contains('zen')) reveil(); });
 
 /* ---------- Accueil (3 étapes) ---------- */
 const accueilEcran = new Ecran($('#a-img'), {fs: w => w < 320 ? 5 : 6, duree: 2400, dims: e => [e.cols, e.rows]});
