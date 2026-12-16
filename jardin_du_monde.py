@@ -1288,7 +1288,9 @@ const demarrer = () => { jardinEcran.taille(); executer('planter()'); routeFiche
 
 const etat = $('#etat');
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  navigator.serviceWorker.register('sw.js').then(() => { etat.textContent = '# [OK] hors ligne : la page est gardée sur cet appareil'; }).catch(() => {});
+  let rechargee = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!rechargee && navigator.serviceWorker.controller) { rechargee = true; location.reload(); } });
+  navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(reg => { reg.update(); { etat.textContent = '# [OK] hors ligne : la page est gardée sur cet appareil'; }).catch(() => {});
 } else if (location.protocol === 'file:') {
   etat.textContent = '# [OK] ouvert depuis un fichier : tout marche déjà sans connexion';
 }
@@ -1310,13 +1312,15 @@ self.addEventListener('activate', e => {
 });
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
-  e.respondWith(caches.match(e.request, {ignoreSearch: true}).then(r => r || fetch(e.request).then(rep => {
-    if (rep.ok && new URL(e.request.url).origin === location.origin) {
-      const copie = rep.clone();
-      caches.open(CACHE).then(c => c.put(e.request, copie));
-    }
+  const url = new URL(e.request.url);
+  if (url.origin !== location.origin) return;
+  // Réseau d'abord : on a toujours la dernière version quand on est en ligne,
+  // et la copie gardée en mémoire quand on est hors ligne.
+  e.respondWith(fetch(e.request, {cache: 'no-cache'}).then(rep => {
+    if (rep.ok) { const copie = rep.clone(); caches.open(CACHE).then(c => c.put(e.request, copie)); }
     return rep;
-  }).catch(() => caches.match('index.html'))));
+  }).catch(() => caches.match(e.request, {ignoreSearch: true})
+    .then(r => r || (e.request.mode === 'navigate' ? caches.match('index.html') : undefined))));
 });
 """
 
