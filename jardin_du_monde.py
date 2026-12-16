@@ -40,7 +40,7 @@ import sys
 import webbrowser
 import zlib
 
-VERSION = "6.0"
+VERSION = "7.0"
 
 # ---------------------------------------------------------------------------
 # Petits outils
@@ -264,8 +264,8 @@ def f_lotus(rng):
     return dict(tige=s, tete=t, x=x, y=y, sol=sol, defs=defs)
 
 
-def f_tulipe(rng):
-    h, sa, l = rng.choice([(355, 80, 50), (48, 95, 55), (285, 50, 45), (20, 90, 58), (330, 70, 70)])
+def f_tulipe(rng, couleurs=None):
+    h, sa, l = rng.choice(couleurs or [(355, 80, 50), (48, 95, 55), (285, 50, 45), (20, 90, 58), (330, 70, 70)])
     x, y = 100 + rng.uniform(-10, 10), 78
     s = tige(rng, x, y + 20, sorte="grande", nb=2, largeur=5)
     fonce, moyen, clair = hsl(h, sa, l - 10), hsl(h, sa, l), hsl(h, sa, l + 10)
@@ -305,14 +305,14 @@ def f_tournesol(rng):
     return dict(tige=s, tete=t, x=x, y=y)
 
 
-def f_protea(rng):
+def f_protea(rng, h0=345, s0=55, l0=0):
     x, y = 100 + rng.uniform(-8, 8), 96
     s = tige(rng, x, y + 10, sorte="ronde", nb=3, largeur=6, vert="#5d7a45", clair="#b56d6d")
-    h = 345 + rng.uniform(-10, 8)
+    h = h0 + rng.uniform(-10, 8)
     t = '<g transform="scale(1 .8)">'
-    t += anneau(rng, 14, 58, 12, "pointu", lambda r: teinte(r, h, 55, 72, 4, 5), 0,
-                interieur=hsl(h, 40, 86), jit=6)
-    t += anneau(rng, 12, 44, 10, "pointu", lambda r: teinte(r, h, 60, 64, 4, 5), 15, jit=6)
+    t += anneau(rng, 14, 58, 12, "pointu", lambda r: teinte(r, h, s0, 72 + l0, 4, 5), 0,
+                interieur=hsl(h, s0 * .7, 86 + l0 / 2), jit=6)
+    t += anneau(rng, 12, 44, 10, "pointu", lambda r: teinte(r, h, s0 + 5, 64 + l0, 4, 5), 15, jit=6)
     t += f'<circle r="26" fill="{hsl(40,35,90)}"/>'
     for i in range(70):
         a = rng.uniform(0, 2 * math.pi)
@@ -357,11 +357,11 @@ def f_edelweiss(rng):
     return dict(tige=s, tete=t, x=x, y=y)
 
 
-def f_cattleya(rng):
+def f_cattleya(rng, h0=300, s0=55, l0=0):
     x, y = 100 + rng.uniform(-8, 8), 92
     s = tige(rng, x, y + 14, sorte="grande", nb=2, largeur=4.5, vert="#4f8a4b")
-    h = 300 + rng.uniform(-14, 10)
-    pale, moyen, fort = hsl(h, 55, 84), hsl(h, 55, 74), hsl(h, 70, 42)
+    h = h0 + rng.uniform(-14, 10)
+    pale, moyen, fort = hsl(h, s0, min(97, 84 + l0)), hsl(h, s0, min(95, 74 + l0)), hsl(h, s0 + 15, min(90, 42 + l0 * 2))
     t = ""
     for a in (0, 128, 232):
         t += f'<g transform="rotate({n(a + rng.uniform(-6,6))})"><path d="{petale(50, 9, "pointu")}" fill="{pale}" stroke="{moyen}" stroke-width=".7"/></g>'
@@ -375,18 +375,18 @@ def f_cattleya(rng):
     return dict(tige=s, tete=t, x=x, y=y)
 
 
-def f_coquelicot(rng):
+def f_coquelicot(rng, h0=2, s0=88, l0=50, coeur='#1d1414'):
     x, y = 100 + rng.uniform(-14, 14), 90
     s = tige(rng, x, y, sorte="etroite", nb=2, largeur=3, vert="#5c8f3c")
-    rouge = lambda r: teinte(r, 2, 88, 50, 3, 3)
+    rouge = lambda r: teinte(r, h0, s0, l0, 3, 3)
     rot = rng.uniform(0, 90)
     t = '<g transform="scale(1 .9)">'
-    t += anneau(rng, 2, 50, 34, "ondule", rouge, rot, onde=.1, jit=6, trait="hsl(2 80% 40%)")
-    t += anneau(rng, 2, 48, 33, "ondule", lambda r: teinte(r, 4, 90, 55, 3, 3), rot + 90, onde=.1,
-                jit=6, trait="hsl(2 80% 42%)")
+    t += anneau(rng, 2, 50, 34, "ondule", rouge, rot, onde=.1, jit=6, trait=hsl(h0, s0 - 8, l0 - 10))
+    t += anneau(rng, 2, 48, 33, "ondule", lambda r: teinte(r, h0 + 2, s0, l0 + 5, 3, 3), rot + 90, onde=.1,
+                jit=6, trait=hsl(h0, s0 - 8, l0 - 8))
     for i in range(4):
         a = rot + 90 * i
-        t += f'<g transform="rotate({n(a)})"><ellipse cx="0" cy="-9" rx="7" ry="8" fill="#1d1414"/></g>'
+        t += f'<g transform="rotate({n(a)})"><ellipse cx="0" cy="-9" rx="7" ry="8" fill="{coeur}"/></g>'
     t += etamines(rng, 40, 15, "#2a1d1d", "#1a1010", 1.4, .7)
     t += '<circle r="7" fill="hsl(85 25% 55%)"/>'
     t += "".join(f'<path d="M0,0L{n(7*math.cos(math.radians(a)))},{n(7*math.sin(math.radians(a)))}" stroke="#3a2a2a" stroke-width="1"/>' for a in range(0, 360, 45))
@@ -524,22 +524,22 @@ def f_frangipanier(rng):
     return dict(tige=s, tete=t, x=x, y=y)
 
 
-def f_lotus_bleu(rng):
+def f_lotus_bleu(rng, h0=215, s0=70):
     sol = ('<ellipse cx="100" cy="238" rx="98" ry="22" fill="hsl(195 55% 55%)"/>'
            '<ellipse cx="100" cy="236" rx="80" ry="15" fill="hsl(195 60% 64%)"/>')
     s = (f'<path d="M40,232a34,11 0 1,0 68,0a34,11 0 1,0 -68,0Z" fill="#3f8a4a"/>'
          f'<path d="M74,232L108,226L106,236Z" fill="hsl(195 60% 64%)"/>'
          f'<path d="M118,246a22,7 0 1,0 44,0a22,7 0 1,0 -44,0Z" fill="#4f9a55"/>')
     x, y = 112 + rng.uniform(-6, 6), 196
-    h = 215 + rng.uniform(-10, 10)
+    h = h0 + rng.uniform(-10, 10)
     t = '<g transform="scale(1 .55)">'
-    t += anneau(rng, 12, 52, 10, "pointu", lambda r: teinte(r, h, 70, 72, 5, 4), 0, jit=5,
-                trait=hsl(h, 60, 62))
-    t += anneau(rng, 10, 42, 9, "pointu", lambda r: teinte(r, h, 75, 80, 5, 3), 18, jit=5,
-                interieur=hsl(h, 70, 90))
+    t += anneau(rng, 12, 52, 10, "pointu", lambda r: teinte(r, h, s0, 72 + (90 - 72) * (s0 < 20), 5, 4), 0, jit=5,
+                trait=hsl(h, s0 * .85, 62 + 18 * (s0 < 20)))
+    t += anneau(rng, 10, 42, 9, "pointu", lambda r: teinte(r, h, s0, 80 + 12 * (s0 < 20), 5, 3), 18, jit=5,
+                interieur=hsl(h, s0, 90 + 5 * (s0 < 20)))
     t += '</g>'
     for a in (-50, -25, 0, 25, 50):
-        t += f'<g transform="translate(0,4) rotate({n(a + rng.uniform(-5,5))})"><path d="{petale(34, 8, "pointu")}" fill="{hsl(h,70,76)}" stroke="{hsl(h,60,64)}" stroke-width=".7"/></g>'
+        t += f'<g transform="translate(0,4) rotate({n(a + rng.uniform(-5,5))})"><path d="{petale(34, 8, "pointu")}" fill="{hsl(h, s0, 76 + 18 * (s0 < 20))}" stroke="{hsl(h, s0 * .85, 64 + 18 * (s0 < 20))}" stroke-width=".7"/></g>'
     t += '<ellipse cx="0" cy="0" rx="12" ry="6" fill="hsl(48 95% 58%)"/>'
     return dict(tige=s, tete=t, x=x, y=y, sol=sol)
 
@@ -740,6 +740,204 @@ def f_hibiscus_jaune(rng):
 
 
 
+
+
+# ---------------------------------------------------------------------------
+# Fabriques : des familles de dessins qu'on décline en couleurs et en formes
+# ---------------------------------------------------------------------------
+
+
+def centre_svg(rng, c):
+    if not c:
+        return ""
+    k = c[0]
+    if k == "disque":            # ("disque", rayon, couleur, points)
+        return disque_or(rng, c[1], int(c[1] * 5), c[2], c[3])
+    if k == "cercle":            # ("cercle", rayon, couleur)
+        return f'<circle r="{n(c[1])}" fill="{c[2]}"/>'
+    if k == "etamines":          # ("etamines", nb, rayon, couleur, pointe, coeur)
+        return etamines(rng, c[1], c[2], c[3], c[4], 1.6, .9) + f'<circle r="{n(c[2] * .35)}" fill="{c[5]}"/>'
+    if k == "trompette":         # ("trompette", rayon, couleur, bord)
+        r = c[1]
+        s = f'<circle r="{n(r)}" fill="{c[3]}"/>'
+        s += anneau(rng, 14, r * 1.15, r * .32, "rond", c[3], 0, jit=3)
+        return s + f'<circle r="{n(r * .78)}" fill="{c[2]}"/><circle r="{n(r * .35)}" fill="hsl(40 80% 40%)"/>'
+    return ""
+
+
+def radiale(couches, centre=None, tige_kw=None, sy=1.0, y=92, taches=None, pistil=None):
+    """Fleur vue de face : des anneaux de pétales et un cœur."""
+    def f(rng):
+        x, yy = 100 + rng.uniform(-10, 10), y + rng.uniform(-4, 4)
+        kw = dict(sorte="lance", nb=2, largeur=4.5, vert="#3f7f3f")
+        kw.update(tige_kw or {})
+        s = tige(rng, x, yy, **kw)
+        t = f'<g transform="scale(1 {sy})">'
+        for (nb, L, W, forme, (h, sa, l), onde) in couches:
+            t += anneau(rng, nb, L, W, forme, lambda r, h=h, sa=sa, l=l: teinte(r, h, sa, l, 4, 4),
+                        rng.uniform(0, 360 / nb), onde=onde, jit=5, trait=hsl(h, sa, max(5, l - 14)))
+        if taches:
+            for i in range(26):
+                a, rr = rng.uniform(0, 2 * math.pi), rng.uniform(16, 44)
+                t += f'<circle cx="{n(rr*math.cos(a))}" cy="{n(rr*math.sin(a))}" r="{n(rng.uniform(1.6, 3.2))}" fill="{taches}"/>'
+        if pistil:
+            t += (f'<path d="M0,0Q10,-18 22,-40" stroke="{pistil}" stroke-width="2" fill="none"/>'
+                  f'<circle cx="22" cy="-40" r="2.5" fill="{pistil}"/>')
+        t += centre_svg(rng, centre) + "</g>"
+        return dict(tige=s, tete=t, x=x, y=yy)
+    return f
+
+
+def clochettes(h, sa, l, nb=7, L=32, W=8, bout=None, vert="#4f7a3c", brin="#6b5a40", evase=True, rond=False):
+    """Clochettes pendues à une branche en arc (muguet, copihue, kōwhai…)."""
+    def f(rng):
+        p0, p1, p2 = (70, 258), (60 + rng.uniform(-8, 8), 66), (150 + rng.uniform(-8, 8), 90)
+        s = (f'<path d="M{n(p0[0])},{n(p0[1])}Q{n(p1[0])},{n(p1[1])} {n(p2[0])},{n(p2[1])}" '
+             f'stroke="{brin}" stroke-width="3.5" fill="none"/>')
+        s += feuille(70, 250, -30, "grande", vert, "#9cc98a", 1.1) + feuille(70, 250, 20, "grande", vert, "#9cc98a", .9)
+        t = ""
+        for i in range(nb):
+            tt = .4 + .6 * i / max(1, nb - 1)
+            x, y, ang = point_quad(p0, p1, p2, tt)
+            dx = rng.uniform(-3, 3)
+            LL = L * rng.uniform(.85, 1.05)
+            t += f'<path d="M{n(x)},{n(y)}L{n(x+dx)},{n(y+8)}" stroke="{vert}" stroke-width="1.3"/>'
+            t += f'<g transform="translate({n(x+dx)},{n(y+8)}) rotate(180)">'
+            if rond:
+                t += f'<circle cx="0" cy="{n(-LL*.45)}" r="{n(LL*.45)}" fill="{teinte(rng, h, sa, l, 4, 4)}"/>'
+            else:
+                t += f'<path d="{petale(LL, W, "rond")}" fill="{teinte(rng, h, sa, l, 4, 4)}"/>'
+                t += f'<path d="{petale(LL*.5, W*.55, "rond")}" fill="{hsl(h, sa, min(95, l + 12))}"/>'
+            if evase:
+                c = bout or hsl(h, sa, min(95, l + 8))
+                t += (f'<g transform="translate(0,{n(-LL*(0.9 if rond else 1))})">'
+                      f'<path d="{petale(W*1.1, W*.8, "rond")}" transform="rotate(145)" fill="{c}"/>'
+                      f'<path d="{petale(W*1.1, W*.8, "rond")}" transform="rotate(215)" fill="{c}"/>'
+                      f'<path d="{petale(W*1.1, W*.8, "rond")}" transform="rotate(180)" fill="{c}"/></g>')
+            t += "</g>"
+        return dict(tige=s, tete=t, x=0, y=0)
+    return f
+
+
+def epi(h, sa, l, tiges=3, grain=4.8, vert="#6f8f5f", etages=9, h2=None):
+    """Épis de petites fleurs serrées (bruyère, teuila…)."""
+    def f(rng):
+        s, t = "", ""
+        for k, (dx, haut) in enumerate(((-26, 74), (0, 54), (26, 80))[:tiges] if tiges > 1 else ((0, 60),)):
+            bx, hx, hy = 100 + dx * .3, 100 + dx + rng.uniform(-6, 6), haut + rng.uniform(-8, 8)
+            s += (f'<path d="M{n(bx)},258Q{n((bx+hx)/2 + rng.uniform(-6,6))},{n((258+hy)/2)} {n(hx)},{n(hy+70)}" '
+                  f'stroke="{vert}" stroke-width="2.8" fill="none"/><path d="M{n(hx)},{n(hy+70)}L{n(hx)},{n(hy)}" stroke="{vert}" stroke-width="2.2"/>')
+            for j in range(etages):
+                yy, r = hy + 66 - j * (66 / etages), grain - j * grain * .035
+                for cote in (-1, 1):
+                    t += f'<ellipse cx="{n(hx + cote*r*.8)}" cy="{n(yy)}" rx="{n(r)}" ry="{n(r*.85)}" fill="{teinte(rng, h, sa, l - j, 5, 5)}"/>'
+                t += f'<ellipse cx="{n(hx)}" cy="{n(yy-2)}" rx="{n(r*.8)}" ry="{n(r*.7)}" fill="{teinte(rng, h2 if h2 is not None else h, sa, l + 8, 5, 4)}"/>'
+        for i in range(5):
+            s += feuille(100, 256, -60 + 30 * i + rng.uniform(-8, 8), "etroite", vert, "#b7c9b1", rng.uniform(.8, 1.1))
+        return dict(tige=s, tete=t, x=0, y=0)
+    return f
+
+
+def grappe(h, sa, l, petales=5, nb=9, taille=.42, coeur=None, vert="#3f6f3f", brin="#6b5a40", forme="rond", feuilles="grande"):
+    """Bouquet serré de petites fleurs (lilas, bougainvillier, flamboyant…)."""
+    def f(rng):
+        x, y = 100 + rng.uniform(-6, 6), 96
+        s = tige(rng, x, y + 20, sorte="lance", nb=0, largeur=5, vert=brin)
+        for a in range(-150, 151, 60):
+            s += feuille(x, y + 22, a + 180 + rng.uniform(-8, 8), feuilles, vert, "#7fae7f", .85)
+        pos = [(0, -22), (-24, -10), (24, -10), (-14, 10), (14, 10), (0, -2), (-32, 12), (32, 12), (0, 22), (-12, -26), (12, -26)][:nb]
+        rng.shuffle(pos)
+        pos.sort(key=lambda p: p[1])
+        t = ""
+        for px, py in pos:
+            t += f'<g transform="translate({n(px + rng.uniform(-3,3))},{n(py + rng.uniform(-3,3))}) scale({taille})">'
+            t += anneau(rng, petales, 40, 24 if petales < 5 else 20, forme, lambda r: teinte(r, h, sa, l, 5, 5),
+                        rng.uniform(0, 72), trait=hsl(h, sa, l - 14))
+            t += f'<circle r="7" fill="{coeur or hsl(h, sa, l - 22)}"/>'
+            t += "</g>"
+        return dict(tige=s, tete=t, x=x, y=y)
+    return f
+
+
+def f_strelitzia(rng):
+    x, y = 96 + rng.uniform(-6, 6), 110
+    s = tige(rng, x, y + 6, sorte="lance", nb=0, largeur=5, vert="#4f7f4a")
+    s += feuille(100, 256, -28, "grande", "#3f7a45", "#8cc08a", 1.6) + feuille(100, 256, 32, "grande", "#3f7a45", "#8cc08a", 1.4)
+    t = '<path d="M-6,4C20,-4 52,-2 70,8C50,14 18,14 -6,10Z" fill="#3f6f4a"/>'
+    t += '<path d="M-2,6C24,2 50,4 66,9" stroke="#b8504a" stroke-width="2" fill="none"/>'
+    for a in (-80, -62, -44, -26):
+        t += f'<g transform="translate(14,2) rotate({n(a + rng.uniform(-5,5))})"><path d="{petale(rng.uniform(44, 54), 6, "pointu")}" fill="{teinte(rng, 30, 100, 55, 4, 5)}"/></g>'
+    t += f'<g transform="translate(18,2) rotate(-50)"><path d="{petale(42, 4, "pointu")}" fill="hsl(235 70% 50%)"/></g>'
+    return dict(tige=s, tete=t, x=x, y=y)
+
+
+def f_iris(rng, h0=265, s0=55, l0=55):
+    x, y = 100 + rng.uniform(-8, 8), 96
+    s = tige(rng, x, y + 10, sorte="etroite", nb=0, largeur=4, vert="#4f7f5a")
+    for a in (-16, -4, 10):
+        s += feuille(100, 258, a + rng.uniform(-4, 4), "etroite", "#4f7f5a", "#9ac0a0", 2.2)
+    h = h0 + rng.uniform(-8, 8)
+    t = ""
+    for a in (-120, 120, 180):                                   # 3 pétales tombants
+        t += (f'<g transform="translate(0,8) rotate({n(a + rng.uniform(-6,6))})"><path d="{petale(46, 20, "ondule", .12, 9)}" fill="{hsl(h, s0, l0)}" stroke="{hsl(h, s0, l0-14)}" stroke-width=".7"/>'
+              f'<path d="{petale(26, 5, "rond")}" fill="hsl(48 95% 62%)"/></g>')
+    for a in (-25, 0, 25):                                       # 3 pétales dressés
+        t += f'<g transform="rotate({n(a + rng.uniform(-5,5))})"><path d="{petale(44, 14, "ondule", .1, 9)}" fill="{hsl(h, s0 - 10, min(92, l0 + 14))}" stroke="{hsl(h, s0, l0)}" stroke-width=".7"/></g>'
+    return dict(tige=s, tete=t, x=x, y=y)
+
+
+def f_jonquille(rng):
+    x, y = 100 + rng.uniform(-10, 10), 96
+    s = tige(rng, x, y, sorte="etroite", nb=2, largeur=4, vert="#4f8a43")
+    t = anneau(rng, 6, 44, 15, "pointu", lambda r: teinte(r, 52, 95, 78, 3, 4), rng.uniform(0, 60), jit=5, trait="hsl(50 70% 60%)")
+    t += centre_svg(rng, ("trompette", 15, "hsl(40 100% 52%)", "hsl(35 100% 58%)"))
+    return dict(tige=s, tete=t, x=x, y=y)
+
+
+def f_sturt(rng):
+    p0, p1, p2 = (100, 258), (80 + rng.uniform(-8, 8), 180), (100 + rng.uniform(-8, 8), 118)
+    s = (f'<path d="M{n(p0[0])},{n(p0[1])}Q{n(p1[0])},{n(p1[1])} {n(p2[0])},{n(p2[1])}" stroke="#7f9a7a" stroke-width="4" fill="none"/>')
+    for t_ in (.3, .5, .7):
+        x, y, a = point_quad(p0, p1, p2, t_)
+        s += feuille(x, y, a + 90 + 60, "ronde", "#8fa88a", "#c8d6c4", .8) + feuille(x, y, a + 90 - 60, "ronde", "#8fa88a", "#c8d6c4", .8)
+    t = ""
+    for i, a in enumerate((-120, -60, 0, 60, 120, 180)):
+        aa = math.radians(a - 90)
+        cx, cy = p2[0] + 30 * math.cos(aa), p2[1] - 10 + 26 * math.sin(aa)
+        t += f'<path d="M{n(p2[0])},{n(p2[1]-10)}L{n(cx)},{n(cy)}" stroke="#7f9a7a" stroke-width="1.5"/>'
+        t += (f'<g transform="translate({n(cx)},{n(cy)}) rotate({n(a)})">'
+              f'<path d="{petale(26, 12, "pointu")}" fill="{teinte(rng, 356, 90, 47, 3, 4)}"/>'
+              f'<path d="{petale(22, 7, "pointu")}" transform="rotate(180)" fill="{teinte(rng, 356, 90, 42, 3, 4)}"/>'
+              f'<ellipse cx="0" cy="-2" rx="5" ry="6" fill="#140c10"/></g>')
+    return dict(tige=s, tete=t, x=0, y=0)
+
+
+def f_ceibo(rng):
+    x, y = 100 + rng.uniform(-6, 6), 96
+    s = tige(rng, x, y + 20, sorte="lance", nb=3, largeur=5, vert="#4f6f3f")
+    t = ""
+    for i in range(9):
+        a = -150 + 300 * i / 8 + rng.uniform(-8, 8)
+        t += (f'<g transform="rotate({n(a)}) translate(0,-10)"><path d="{petale(rng.uniform(30, 38), 9, "rond")}" '
+              f'fill="{teinte(rng, 356, 80, 48, 4, 5)}" stroke="hsl(356 70% 36%)" stroke-width=".6"/></g>')
+    t += '<circle r="8" fill="hsl(356 60% 34%)"/>'
+    return dict(tige=s, tete=t, x=x, y=y)
+
+
+def f_rafflesia(rng):
+    sol = '<ellipse cx="100" cy="244" rx="90" ry="14" fill="#3b2a1e"/>'
+    s = '<path d="M30,246q30,-12 60,-4" stroke="#5a4a30" stroke-width="5" fill="none"/>'
+    x, y = 100 + rng.uniform(-6, 6), 200
+    t = '<g transform="scale(1 .5)">'
+    t += anneau(rng, 5, 72, 34, "rond", lambda r: teinte(r, 8, 75, 42, 3, 4), rng.uniform(0, 72), jit=4, trait="hsl(8 70% 30%)")
+    for i in range(40):
+        a, rr = rng.uniform(0, 2 * math.pi), rng.uniform(26, 66)
+        t += f'<circle cx="{n(rr*math.cos(a))}" cy="{n(rr*math.sin(a))}" r="{n(rng.uniform(2.5, 5))}" fill="hsl(30 40% 88%)"/>'
+    t += '<circle r="26" fill="hsl(8 60% 30%)"/><circle r="20" fill="hsl(8 50% 16%)"/>'
+    t += "</g>"
+    return dict(tige=s, tete=t, x=x, y=y, sol=sol)
+
+
 # ---------------------------------------------------------------------------
 # Le catalogue : une fleur par pays, cinq régions du monde
 # ---------------------------------------------------------------------------
@@ -841,6 +1039,140 @@ CATALOGUE = [
     dict(id="maohauhele", nom="Ma’o hau hele", latin="Hibiscus brackenridgei", pays="Hawaï", region="Océanie",
          fait="Hibiscus jaune, fleur officielle de l’État d’Hawaï, aujourd’hui menacé d’extinction dans la nature.",
          dessin=f_hibiscus_jaune),
+    # Catalogue élargi (v7)
+    dict(id="bleuet", nom="Bleuet", latin="Centaurea cyanus", pays="Estonie", region="Europe",
+         fait="Fleur nationale de l’Estonie ; en France, il est aussi le symbole du souvenir des soldats de 1914-1918.",
+         dessin=radiale([(14, 40, 7, "fin", (222, 80, 56), 0), (10, 20, 5, "fin", (232, 70, 40), 0)],
+                        ("cercle", 7, "hsl(250 50% 28%)"), dict(sorte="etroite", nb=2, largeur=3.5, vert="#6f9a7a"))),
+    dict(id="rose-tudor", nom="Rose Tudor", latin="Rosa gallica", pays="Angleterre", region="Europe",
+         fait="La rose Tudor réunit la rose rouge des Lancastre et la rose blanche des York après la guerre des Deux-Roses (1485).",
+         dessin=lambda r: f_rose_damas(r, h0=355, l0=-10)),
+    dict(id="jonquille", nom="Jonquille", latin="Narcissus pseudonarcissus", pays="Pays de Galles", region="Europe",
+         fait="Les Gallois la portent à la boutonnière le 1er mars, jour de la Saint-David, leur saint patron.",
+         dessin=f_jonquille),
+    dict(id="iris-florence", nom="Iris de Florence", latin="Iris florentina", pays="Italie", region="Europe",
+         fait="Le lys rouge de Florence est en réalité un iris ; sa racine séchée sent la violette et sert en parfumerie.",
+         dessin=lambda r: f_iris(r, h0=255, s0=35, l0=80)),
+    dict(id="oeillet", nom="Œillet", latin="Dianthus caryophyllus", pays="Espagne", region="Europe",
+         fait="L’œillet rouge accompagne les fêtes et le flamenco espagnols ; son nom latin signifie « fleur divine ».",
+         dessin=radiale([(10, 40, 14, "ondule", (352, 82, 46), .35), (8, 28, 12, "ondule", (350, 80, 52), .35),
+                         (6, 16, 9, "ondule", (348, 75, 58), .3)], None,
+                        dict(sorte="etroite", nb=2, largeur=3.5, vert="#6f9a8a"))),
+    dict(id="muguet", nom="Muguet", latin="Convallaria majalis", pays="Finlande", region="Europe",
+         fait="Fleur nationale de la Finlande depuis 1967 ; en France, on l’offre le 1er mai pour porter bonheur.",
+         dessin=clochettes(60, 20, 94, nb=7, L=20, W=9, rond=True, vert="#3f7f4a", brin="#4f8f4a")),
+    dict(id="marguerite", nom="Marguerite", latin="Leucanthemum vulgare", pays="Danemark", region="Europe",
+         fait="Fleur officieuse du Danemark, clin d’œil à la reine Margrethe II dont elle porte le prénom.",
+         dessin=radiale([(22, 44, 6, "encoche", (60, 15, 96), 0)], ("disque", 12, "hsl(45 95% 50%)", "hsl(35 90% 40%)"))),
+    dict(id="bruyere", nom="Bruyère", latin="Calluna vulgaris", pays="Norvège", region="Europe",
+         fait="Élue fleur nationale de la Norvège en 1976, elle colore de mauve les landes à la fin de l’été.",
+         dessin=epi(310, 45, 62, tiges=3, grain=4.2, vert="#5f7f4f")),
+    dict(id="campanule", nom="Campanule", latin="Campanula rotundifolia", pays="Suède", region="Europe",
+         fait="Ses clochettes bleues tremblent au moindre souffle de vent ; elle fleurit jusqu’au cercle polaire.",
+         dessin=clochettes(228, 60, 62, nb=5, L=30, W=12, vert="#5f8f5a")),
+    dict(id="dryade", nom="Dryade à huit pétales", latin="Dryas octopetala", pays="Islande", region="Europe",
+         fait="Fleur nationale de l’Islande depuis 2004, elle tapisse les sols pauvres et froids de la toundra.",
+         dessin=radiale([(8, 38, 13, "rond", (55, 20, 95), 0)], ("disque", 11, "hsl(48 95% 52%)", "hsl(40 80% 38%)"),
+                        dict(sorte="ronde", nb=3, largeur=3.5, vert="#4f6f3f"), y=110)),
+    # Asie
+    dict(id="prunier", nom="Fleur de prunier", latin="Prunus mume", pays="Taïwan", region="Asie",
+         fait="Le prunier fleurit au cœur de l’hiver : il symbolise la persévérance face à l’adversité.",
+         dessin=radiale([(5, 36, 20, "rond", (345, 60, 84), 0)],
+                        ("etamines", 22, 16, "hsl(345 40% 70%)", "hsl(48 95% 58%)", "hsl(345 60% 50%)"),
+                        dict(sorte="ronde", nb=0, largeur=6, vert="#5a3f2f"))),
+    dict(id="sampaguita", nom="Sampaguita", latin="Jasminum sambac", pays="Philippines", region="Asie",
+         fait="Fleur nationale des Philippines depuis 1934 ; on l’enfile en guirlandes pour accueillir les invités.",
+         dessin=radiale([(8, 34, 10, "rond", (60, 10, 97), 0), (6, 20, 8, "rond", (60, 15, 92), 0)],
+                        ("cercle", 4, "hsl(50 50% 75%)"), dict(sorte="large", nb=3, largeur=4, vert="#2f6f3a"))),
+    dict(id="vanda", nom="Vanda Miss Joaquim", latin="Papilionanthe Miss Joaquim", pays="Singapour", region="Asie",
+         fait="Hybride né à Singapour, choisi comme fleur nationale en 1981 pour sa vigueur et sa floraison continue.",
+         dessin=lambda r: f_cattleya(r, h0=320, s0=50, l0=6)),
+    dict(id="tulipe-turque", nom="Tulipe", latin="Tulipa", pays="Turquie", region="Asie",
+         fait="Au XVIIIe siècle, l’Empire ottoman a connu « l’ère des tulipes », tant la fleur était à la mode à Istanbul.",
+         dessin=lambda r: f_tulipe(r, couleurs=[(356, 85, 46), (5, 85, 50)])),
+    dict(id="pavot-bleu", nom="Pavot bleu", latin="Meconopsis gakyidiana", pays="Bhoutan", region="Asie",
+         fait="Fleur nationale du Bhoutan, il pousse au-dessus de 3 500 m d’altitude, au bord des neiges.",
+         dessin=lambda r: f_coquelicot(r, h0=212, s0=65, l0=64, coeur="hsl(48 90% 58%)")),
+    dict(id="nil-manel", nom="Nénuphar bleu", latin="Nymphaea nouchali", pays="Sri Lanka", region="Asie",
+         fait="Le « nil manel » est la fleur nationale du Sri Lanka et apparaît dans la poésie bouddhiste.",
+         dessin=lambda r: f_lotus_bleu(r, h0=235, s0=55)),
+    dict(id="shapla", nom="Shapla", latin="Nymphaea pubescens", pays="Bangladesh", region="Asie",
+         fait="Fleur nationale du Bangladesh : elle figure sur l’emblème du pays, posée sur l’eau.",
+         dessin=lambda r: f_lotus_bleu(r, h0=330, s0=10)),
+    dict(id="ratchaphruek", nom="Ratchaphruek", latin="Cassia fistula", pays="Thaïlande", region="Asie",
+         fait="Ses grappes jaunes rappellent le lundi, jour de naissance du roi Rama IX, d’où son rôle de fleur nationale.",
+         dessin=clochettes(50, 95, 58, nb=10, L=16, W=8, rond=True, vert="#4f7a3c", brin="#7a6a40")),
+    dict(id="rafflesia", nom="Rafflesia", latin="Rafflesia arnoldii", pays="Indonésie", region="Asie",
+         fait="La plus grande fleur du monde (jusqu’à un mètre) n’a ni tige ni feuilles et sent la viande avariée pour attirer les mouches.",
+         dessin=f_rafflesia),
+    # Afrique
+    dict(id="strelitzia", nom="Oiseau de paradis", latin="Strelitzia reginae", pays="Afrique du Sud", region="Afrique",
+         fait="Les souimangas se posent sur son « bec » : leurs pattes se couvrent alors de pollen.",
+         dessin=f_strelitzia),
+    dict(id="rose-desert", nom="Rose du désert", latin="Adenium obesum", pays="Kenya", region="Afrique",
+         fait="Son tronc renflé stocke l’eau, ce qui lui permet de fleurir en pleine saison sèche.",
+         dessin=radiale([(5, 40, 18, "rond", (340, 75, 60), 0)], ("trompette", 9, "hsl(340 60% 40%)", "hsl(345 70% 82%)"),
+                        dict(sorte="ronde", nb=2, largeur=9, vert="#7a6a5a"))),
+    dict(id="flamboyant", nom="Flamboyant", latin="Delonix regia", pays="Madagascar", region="Afrique",
+         fait="Originaire de Madagascar, cet arbre se couvre de fleurs rouge vif ; on le plante aujourd’hui sous tous les tropiques.",
+         dessin=grappe(5, 90, 52, petales=5, nb=9, taille=.45, coeur="hsl(45 90% 60%)", forme="encoche")),
+    dict(id="tulipier-gabon", nom="Tulipier du Gabon", latin="Spathodea campanulata", pays="Gabon", region="Afrique",
+         fait="Ses coupes orange retiennent l’eau de pluie, où viennent boire les oiseaux.",
+         dessin=grappe(18, 95, 52, petales=5, nb=7, taille=.5, coeur="hsl(45 90% 55%)", forme="ondule")),
+    dict(id="meskel", nom="Marguerite de Meskel", latin="Bidens macroptera", pays="Éthiopie", region="Afrique",
+         fait="Elle dore les collines éthiopiennes en septembre, au moment de la fête chrétienne de Meskel.",
+         dessin=radiale([(8, 40, 13, "encoche", (50, 95, 55), 0)], ("disque", 10, "hsl(35 80% 35%)", "hsl(30 70% 22%)"))),
+    dict(id="jasmin", nom="Jasmin", latin="Jasminum officinale", pays="Tunisie", region="Afrique",
+         fait="En Tunisie, on offre le « machmoum », un petit bouquet de jasmin que les hommes portent à l’oreille.",
+         dessin=grappe(60, 10, 96, petales=5, nb=8, taille=.38, coeur="hsl(50 40% 80%)", forme="pointu", feuilles="lance")),
+    dict(id="violette-africaine", nom="Violette africaine", latin="Saintpaulia ionantha", pays="Tanzanie", region="Afrique",
+         fait="Originaire des monts Usambara en Tanzanie, elle est devenue une plante d’intérieur partout dans le monde.",
+         dessin=grappe(270, 55, 55, petales=5, nb=6, taille=.5, coeur="hsl(50 95% 55%)", feuilles="ronde")),
+    # Amériques
+    dict(id="rose-usa", nom="Rose", latin="Rosa", pays="États-Unis", region="Amériques",
+         fait="La rose est devenue la fleur nationale des États-Unis en 1986, par une loi signée par Ronald Reagan.",
+         dessin=lambda r: f_rose_damas(r, h0=350, l0=-4)),
+    dict(id="pavot-californie", nom="Pavot de Californie", latin="Eschscholzia californica", pays="Californie (États-Unis)", region="Amériques",
+         fait="Emblème de la Californie : ses fleurs orange se referment le soir et par temps couvert.",
+         dessin=lambda r: f_coquelicot(r, h0=30, s0=95, l0=55, coeur="hsl(40 95% 45%)")),
+    dict(id="iris-versicolore", nom="Iris versicolore", latin="Iris versicolor", pays="Québec (Canada)", region="Amériques",
+         fait="Emblème floral du Québec depuis 1999 ; il pousse au bord de l’eau et rappelle la fleur de lys.",
+         dessin=f_iris),
+    dict(id="ceibo", nom="Ceibo", latin="Erythrina crista-galli", pays="Argentine", region="Amériques",
+         fait="Fleur nationale de l’Argentine et de l’Uruguay, cet arbre aime les rives des fleuves.",
+         dessin=f_ceibo),
+    dict(id="copihue", nom="Copihue", latin="Lapageria rosea", pays="Chili", region="Amériques",
+         fait="Fleur nationale du Chili, cette liane des forêts du sud porte de grandes clochettes cireuses.",
+         dessin=clochettes(352, 80, 48, nb=4, L=40, W=13, vert="#3f6f3a")),
+    dict(id="mariposa", nom="Mariposa", latin="Hedychium coronarium", pays="Cuba", region="Amériques",
+         fait="Fleur nationale de Cuba : les femmes y cachaient des messages pendant les guerres d’indépendance.",
+         dessin=radiale([(4, 44, 20, "encoche", (60, 10, 97), 0)], None,
+                        dict(sorte="grande", nb=2, largeur=4.5, vert="#3f7f3f"), pistil="hsl(50 40% 85%)")),
+    dict(id="monja-blanca", nom="Monja blanca", latin="Lycaste skinneri f. alba", pays="Guatemala", region="Amériques",
+         fait="Cette orchidée blanche, la « nonne blanche », est la fleur nationale du Guatemala depuis 1934.",
+         dessin=lambda r: f_cattleya(r, h0=60, s0=8, l0=30)),
+    dict(id="bougainvillier", nom="Bougainvillier", latin="Bougainvillea", pays="Grenade", region="Amériques",
+         fait="Ce qui est coloré, ce sont les bractées : les vraies fleurs sont les petits tubes blancs au centre.",
+         dessin=grappe(318, 75, 52, petales=3, nb=9, taille=.45, coeur="hsl(55 30% 92%)")),
+    dict(id="gaiac", nom="Lignum vitae", latin="Guaiacum officinale", pays="Jamaïque", region="Amériques",
+         fait="Fleur nationale de la Jamaïque ; son bois est si dense qu’il coule dans l’eau.",
+         dessin=grappe(222, 65, 62, petales=5, nb=11, taille=.32, coeur="hsl(48 90% 55%)")),
+    # Océanie
+    dict(id="waratah", nom="Waratah", latin="Telopea speciosissima", pays="Australie", region="Océanie",
+         fait="Emblème de la Nouvelle-Galles du Sud depuis 1962 ; son nom vient de la langue des Eora.",
+         dessin=lambda r: f_protea(r, h0=355, s0=80, l0=-15)),
+    dict(id="kowhai", nom="Kōwhai", latin="Sophora microphylla", pays="Nouvelle-Zélande", region="Océanie",
+         fait="Ses clochettes jaunes nourrissent le tui et d’autres oiseaux au sortir de l’hiver.",
+         dessin=clochettes(50, 95, 55, nb=7, L=30, W=7, evase=False, vert="#6f8f3a")),
+    dict(id="sturt", nom="Fleur de Sturt", latin="Swainsona formosa", pays="Australie", region="Océanie",
+         fait="Emblème de l’Australie-Méridionale : rouge vif avec un « œil » noir brillant au centre.",
+         dessin=f_sturt),
+    dict(id="tagimoucia", nom="Tagimoucia", latin="Medinilla waterhousei", pays="Fidji", region="Océanie",
+         fait="Elle ne pousse que sur l’île de Taveuni ; la légende dit que ses fleurs sont les larmes d’une princesse.",
+         dessin=clochettes(352, 85, 45, nb=8, L=24, W=8, bout="hsl(0 0% 97%)", vert="#3f6f3f")),
+    dict(id="teuila", nom="Teuila", latin="Alpinia purpurata", pays="Samoa", region="Océanie",
+         fait="Fleur nationale des Samoa ; elle donne son nom au grand festival Teuila chaque septembre à Apia.",
+         dessin=epi(350, 80, 48, tiges=1, grain=7, vert="#3f7f3f", etages=8)),
 ]
 
 REGIONS = ["Europe", "Asie", "Afrique", "Amériques", "Océanie"]
@@ -905,7 +1237,7 @@ PAGE = r"""<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Flower World</title>
-<meta name="claude:search" content="Flower World : un jardin de fleurs de 30 pays où chaque fleur se construit caractère par caractère en art ASCII coloré, dans l’esprit d’un terminal Python. On plante, on touche le sol pour semer, on ouvre l’herbier avec recherche et favoris, on joue au quiz des pays, on change l’ambiance jour ou nuit, pluie ou automne, et on invente sa propre fleur. Application plein écran sombre avec barre d’onglets.">
+<meta name="claude:search" content="Flower World : un jardin de __NB__ fleurs de __NBPAYS__ pays où chaque fleur se construit caractère par caractère en art ASCII coloré, dans l’esprit d’un terminal Python. On plante, on touche le sol pour semer, on ouvre l’herbier avec recherche et favoris, on joue au quiz des pays, on change l’ambiance jour ou nuit, pluie ou automne, et on invente sa propre fleur. Application plein écran sombre avec barre d’onglets.">
 <meta name="theme-color" content="#06090d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -940,14 +1272,38 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .icone:hover{border-color:#3a4552}
 .icone small{font-size:12px;color:var(--gris)}
 
+/* sous-barre : région, fleur du jour, carnet, le saviez-vous */
+.sous{flex:none;position:relative;z-index:8;display:grid;gap:5px;padding:7px calc(12px + env(safe-area-inset-right,0px)) 7px calc(12px + env(safe-area-inset-left,0px));background:#080c11;border-bottom:1px solid var(--ligne)}
+.ligne1{display:flex;align-items:center;gap:6px}
+.choixreg{position:relative;flex:none}
+.pil{height:32px;padding:0 11px;border-radius:999px;border:1px solid var(--ligne);background:#0f141b;font-size:13px;color:var(--ink);white-space:nowrap}
+.pil:hover{border-color:#3a4552}
+.pil b{color:var(--vert2);font-weight:600}
+#b-jour-fleur{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}
+#b-carnet{margin-left:auto;flex:none}
+#savoir{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;height:1.5em;line-height:1.5;text-align:left;padding:0;border:0;background:none;font-size:12.5px;color:#c9d1d9}
+#savoir-txt{transition:opacity .25s}
+@media(max-width:600px){#savoir{-webkit-line-clamp:2;height:3em}}
+@media(max-width:400px){.sous .lbl{display:none}}
+@media(max-height:500px){#savoir{display:none}}
+/* mode zen */
+.zen .haut,.zen .sous,.zen .onglets,.zen #tiroir,.zen #toast,.zen .indice{display:none!important}
+#zen-sortie{position:absolute;z-index:9;top:calc(10px + env(safe-area-inset-top,0px));right:calc(10px + env(safe-area-inset-right,0px));height:34px;padding:0 12px;border-radius:999px;border:1px solid #ffffff22;background:#0b111a99;color:var(--ink);font-size:13px;opacity:.4;transition:opacity .2s}
+#zen-sortie:hover,#zen-sortie:focus-visible{opacity:1}
+/* accueil */
+.gestes{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:7px;font-size:14px}
+.gestes li{padding:8px 10px;border:1px solid var(--ligne);border-radius:10px;background:var(--carte)}
+.gestes b{color:var(--jaune);font-weight:600}
+#a-regions{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+#a-regions span{padding:3px 10px;border-radius:999px;background:#151c25;font-size:12.5px;color:var(--gris)}
+#a-regions b{color:var(--ink);font-weight:600}
+.carte .vu{position:absolute;top:8px;left:10px;color:var(--vert);font-size:13px;font-style:normal}
+
 /* scène */
 #scene{position:relative;flex:1;min-height:180px;overflow:hidden;background:radial-gradient(ellipse at 50% 130%,#12331c 0,#071209 45%,#010409 80%);transition:background .8s}
 #scene.jour{background:linear-gradient(#0b2a4a 0,#123f5c 55%,#163a26 80%,#0f2a17 100%)}
 #ecran{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
-.pastille{position:absolute;z-index:5;top:12px;left:calc(12px + env(safe-area-inset-left,0px));display:flex;gap:6px;flex-wrap:wrap}
-.pastille button{height:34px;padding:0 12px;border-radius:999px;border:1px solid #ffffff22;background:#0b111acc;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font-size:13px;color:var(--ink)}
-.pastille button b{color:var(--vert2);font-weight:600}
-#pop{position:absolute;z-index:20;top:52px;left:calc(12px + env(safe-area-inset-left,0px));display:none;flex-direction:column;gap:4px;padding:6px;background:var(--panneau);border:1px solid var(--ligne);border-radius:12px;box-shadow:0 12px 30px #0009}
+#pop{position:absolute;z-index:30;top:calc(100% + 6px);left:0;display:none;flex-direction:column;gap:4px;padding:6px;background:var(--panneau);border:1px solid var(--ligne);border-radius:12px;box-shadow:0 12px 30px #0009}
 #pop.ouvert{display:flex}
 #pop button{min-height:40px;text-align:left;padding:0 14px;border:0;border-radius:8px;background:none;color:var(--jaune)}
 #pop button:hover,#pop button[aria-pressed=true]{background:#1a2230}
@@ -1052,10 +1408,17 @@ form#invite label{color:var(--vert);font-weight:800;flex:none}
   <button class="icone" id="b-ambiance" data-c="ambiance()" aria-label="Changer l’ambiance">☾</button>
   <button class="icone" data-c="menu()" aria-label="Ouvrir le menu" aria-controls="menu">≡</button>
  </header>
+ <div class="sous">
+  <div class="ligne1">
+   <div class="choixreg"><button class="pil" id="b-region" aria-haspopup="true" aria-controls="pop"></button><div id="pop" role="menu"></div></div>
+   <button class="pil" id="b-jour-fleur" data-c="fleur_du_jour()"></button>
+   <button class="pil" id="b-carnet" data-c="carnet()" aria-label="Carnet de découvertes"></button>
+  </div>
+  <button id="savoir" aria-label="Le saviez-vous ? Ouvrir la fiche"><span class="c"># le saviez-vous ?</span> <span id="savoir-txt"></span></button>
+ </div>
  <div id="scene">
   <canvas id="ecran" role="img" aria-label="Le jardin, dessiné en caractères ASCII"></canvas>
-  <div class="pastille"><button id="b-region" aria-haspopup="true" aria-controls="pop"></button><button id="b-jour-fleur" data-c="fleur_du_jour()"></button></div>
-  <div id="pop" role="menu"></div>
+  <button id="zen-sortie" hidden>✕ quitter le mode zen</button>
   <div id="vide" hidden>Le jardin est vide.<br><span class="c">Touchez le sol pour semer, ou</span> <span class="f">planter</span>()</div>
   <div id="bulle" style="opacity:0"></div>
   <div id="toast" aria-live="polite"></div>
@@ -1085,6 +1448,7 @@ form#invite label{color:var(--vert);font-weight:800;flex:none}
    <button data-c="favoris()">favoris()</button>
    <button class="b-tour" data-c="tour()" aria-pressed="false">tour()</button>
    <button data-c="annuler()">annuler()</button>
+   <button data-c="zen()">zen()</button>
    <button data-c="vider()">vider()</button>
   </div>
   <h4># ambiance</h4>
@@ -1102,6 +1466,8 @@ form#invite label{color:var(--vert);font-weight:800;flex:none}
    <button data-c="fleur_du_jour()">fleur_du_jour()</button>
    <button data-c="quiz()">quiz()</button>
    <button data-c="herbier()">herbier()</button>
+   <button data-c="carnet()">carnet()</button>
+   <button data-c="accueil()">accueil()</button>
    <span class="c" id="m-record" style="align-self:center"></span>
   </div>
   <h4># créer une fleur</h4>
@@ -1144,6 +1510,26 @@ form#invite label{color:var(--vert);font-weight:800;flex:none}
     <button id="f-lien">lien()</button>
     <button id="f-arracher" hidden>arracher()</button>
    </div>
+  </div>
+ </div>
+</div></div>
+
+<div id="accueil" class="panneau" role="dialog" aria-modal="true" aria-labelledby="a-titre"><div class="feuille">
+ <div class="entete"><b id="a-titre">✿&#xFE0E; Bienvenue dans Flower World</b><button class="icone fermer" aria-label="Fermer">✕</button></div>
+ <div class="corps">
+  <canvas id="a-img" class="toile" role="img" aria-label="La fleur du jour en art ASCII"></canvas>
+  <div>
+   <p style="margin:0"><b>__NB__ fleurs</b> de <b>__NBPAYS__ pays</b>, dessinées en art ASCII qui pousse caractère par caractère. Elles marchent aussi hors ligne.</p>
+   <p class="c" id="a-jour" style="margin:8px 0 0"></p>
+   <ul class="gestes">
+    <li><b>touchez le sol</b> pour semer une fleur</li>
+    <li><b>touchez une fleur</b> pour son nom, deux fois pour sa fiche</li>
+    <li><b>▤ carnet</b> : ouvrez les fiches pour découvrir les __NB__ fleurs</li>
+    <li><b>≡</b> ambiances, bouquet, mode zen, créer sa fleur…</li>
+   </ul>
+   <div id="a-regions"></div>
+   <p class="c" id="a-stats" style="margin:10px 0 0;font-size:13px"></p>
+   <div class="cmds"><button class="go" id="a-go">commencer()</button><button data-c="herbier()">herbier()</button><button data-c="zen()">zen()</button></div>
   </div>
  </div>
 </div></div>
@@ -1614,6 +2000,67 @@ const fleurDuJour = () => FLEURS[(aujourdhui() * 2654435761 >>> 0) % FLEURS.leng
 let favoris = new Set(lire('jardin-favoris', []));
 const garderFavoris = () => garder('jardin-favoris', [...favoris]);
 
+/* ---------- Carnet de découvertes ---------- */
+let vus = new Set(lire('jardin-vus', []).filter(id => FLEURS.some(f => f.id === id)));
+function majCarnet() {
+  $('#b-carnet').innerHTML = '▤ <span class="lbl c">carnet </span><b>' + vus.size + '</b><span class="c">/' + FLEURS.length + '</span>';
+}
+function decouvrir(f) {
+  if (!f || !FLEURS.includes(f) || vus.has(f.id)) return;
+  vus.add(f.id); garder('jardin-vus', [...vus]); majCarnet();
+  if (vus.size === FLEURS.length) setTimeout(() => ecrire('<span class="ok">✿ carnet complet !</span> vous avez découvert les ' + FLEURS.length + ' fleurs'), 600);
+}
+function carnet() {
+  ecrire('▤ carnet : <span class="o">' + vus.size + '</span>/' + FLEURS.length + ' fleurs découvertes', !$('.app').classList.contains('console-ouverte'));
+  REGIONS.forEach(r => {
+    const l = FLEURS.filter(f => f.region === r), k = l.filter(f => vus.has(f.id)).length;
+    const barre = '█'.repeat(Math.round(10 * k / l.length)) + '░'.repeat(10 - Math.round(10 * k / l.length));
+    ecrire('  <span class="s">' + esc(r.padEnd(10)) + '</span> <span class="ok">' + barre + '</span> ' + k + '/' + l.length, true);
+  });
+  hFiltre = vus.size < FLEURS.length ? '○ À découvrir' : 'Tout';
+  COMMANDES.herbier();
+}
+
+/* ---------- Le saviez-vous ? ---------- */
+let savoirF = null;
+function savoir() {
+  savoirF = choix(FLEURS.filter(f => f !== savoirF));
+  const el = $('#savoir-txt'); el.style.opacity = 0;
+  setTimeout(() => { el.innerHTML = esc(savoirF.fait) + ' <span class="s">· ' + esc(savoirF.nom) + ', ' + esc(savoirF.pays) + '</span>'; el.style.opacity = 1; }, 260);
+}
+$('#savoir').onclick = () => { if (savoirF) ouvrir(savoirF); };
+setInterval(() => { if (!document.hidden && !$('.app').classList.contains('zen')) savoir(); }, 15000);
+
+/* ---------- Mode zen ---------- */
+let zenId = null;
+function zen(on) {
+  on = on ?? !$('.app').classList.contains('zen');
+  $('.app').classList.toggle('zen', on);
+  $('#zen-sortie').hidden = !on;
+  clearInterval(zenId); zenId = null;
+  if (on) {
+    $$('.panneau.ouvert').forEach(p => panneau(p.id, false)); menu(false);
+    if (!jardinEcran.vent) { jardinEcran.vent = true; jardinEcran.lancer(); presser('b-vent', true); }
+    if (!jardinEcran.plantes.length) jardin();
+    zenId = setInterval(() => { if (!document.hidden) planter(choix(filtre()), null, null, 0); }, 4200);
+  } else ecrire('<span class="c"># fin du mode zen</span>', true);
+}
+$('#zen-sortie').onclick = () => zen(false);
+
+/* ---------- Accueil ---------- */
+const accueilEcran = new Ecran($('#a-img'), {fs: w => w < 320 ? 5 : 6, duree: 2400, dims: e => [e.cols, e.rows]});
+function accueil() {
+  const f = fleurDuJour();
+  $('#a-jour').innerHTML = '☼ fleur du jour : <span class="s">' + esc(f.nom) + '</span> · ' + esc(f.pays);
+  $('#a-regions').innerHTML = REGIONS.map(r => '<span>' + esc(r) + ' <b>' + FLEURS.filter(x => x.region === r).length + '</b></span>').join('');
+  const rec = lire('jardin-quiz-record', 0);
+  $('#a-stats').textContent = '# carnet ' + vus.size + '/' + FLEURS.length + ' · favoris ' + favoris.size + (rec ? ' · record du quiz ' + rec : '');
+  panneau('accueil', true);
+  garder('jardin-bienvenue', 1);
+  accueilEcran.taille().then(() => { accueilEcran.vider(); accueilEcran.ajouter(f, 0, .5, 0, 200); });
+}
+$('#a-go').onclick = () => panneau('accueil', false);
+
 /* ---------- Menu ---------- */
 function menu(on) {
   on = on ?? !$('#menu').classList.contains('ouvert');
@@ -1648,7 +2095,7 @@ $$('.panneau').forEach(p => {
 const optCarte = {fs: () => 5, duree: 1400, dims: e => [e.cols, e.rows]};
 let grilleGen = 0, hFiltre = 'Tout';
 function filtres() {
-  const groupes = ['Tout', '♥\uFE0E Favoris', ...REGIONS, ...(creations.length ? ['Mes créations'] : [])];
+  const groupes = ['Tout', '♥\uFE0E Favoris', '○ À découvrir', ...REGIONS, ...(creations.length ? ['Mes créations'] : [])];
   $('#h-filtres').innerHTML = groupes.map(g => `<button data-g="${esc(g)}" aria-pressed="${g === hFiltre}">${esc(g)}</button>`).join('');
 }
 $('#h-filtres').onclick = e => { const b = e.target.closest('[data-g]'); if (!b) return; hFiltre = b.dataset.g; filtres(); grille(); };
@@ -1656,17 +2103,17 @@ $('#h-recherche').oninput = () => grille();
 function grille() {
   const q = norm($('#h-recherche').value.trim());
   const ok = f => (!q || norm(f.nom + ' ' + f.pays + ' ' + f.latin + ' ' + f.region).includes(q)) &&
-    (hFiltre === 'Tout' || (hFiltre.startsWith('♥') ? favoris.has(f.id) : f.region === hFiltre));
+    (hFiltre === 'Tout' || (hFiltre.startsWith('♥') ? favoris.has(f.id) : hFiltre.startsWith('○') ? !vus.has(f.id) && FLEURS.includes(f) : f.region === hFiltre));
   const groupes = [...REGIONS, 'Mes créations'];
   let n = 0;
   $('#grille').innerHTML = groupes.map(r => {
     const l = tout().filter(f => f.region === r && ok(f)); n += l.length;
     if (!l.length) return '';
     return `<h3 class="region-titre"># ${esc(r)}</h3>` + l.map(f =>
-      `<button class="carte" data-id="${esc(f.id)}"><canvas aria-hidden="true"></canvas><b>${esc(f.nom)}</b><span>${esc(f.pays)}</span>${favoris.has(f.id) ? '<i class="coeur">♥&#xFE0E;</i>' : ''}</button>`).join('');
+      `<button class="carte" data-id="${esc(f.id)}"><canvas aria-hidden="true"></canvas><b>${esc(f.nom)}</b><span>${esc(f.pays)}</span>${favoris.has(f.id) ? '<i class="coeur">♥&#xFE0E;</i>' : ''}${vus.has(f.id) ? '<i class="vu" title="découverte">✓</i>' : ''}</button>`).join('');
   }).join('');
   $('#h-rien').hidden = n > 0;
-  $('#h-compte').textContent = n + ' / ' + tout().length;
+  $('#h-compte').textContent = n + ' / ' + tout().length + ' · carnet ' + vus.size + '/' + FLEURS.length;
   const vague = ++grilleGen, toiles = $$('.carte canvas');
   let i = 0;
   const suivante = () => {
@@ -1685,6 +2132,7 @@ const ficheEcran = new Ecran($('#f-img'), {fs: w => w < 320 ? 5 : 6, duree: 2200
 let ficheP = null;
 function ouvrir(f, v, plante) {
   ficheF = f; ficheV = v ?? 0; ficheP = plante || null;
+  decouvrir(f);
   $('#f-titre').textContent = f.nom;
   $('#f-sortie').innerHTML =
     '<span class="ok">&gt;&gt;&gt;</span> <span class="f">fiche</span>(' + str(f.id) + ')\n' +
@@ -1737,6 +2185,7 @@ function quiz() {
 $('#q-choix').onclick = e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return;
   const bon = b.dataset.pays === quizF.pays;
+  decouvrir(quizF);
   $$('#q-choix button').forEach(x => { x.disabled = true; if (x.dataset.pays === quizF.pays) x.classList.add('bon'); });
   if (bon) {
     serie++;
@@ -1752,6 +2201,7 @@ $('#q-suivante').onclick = quiz;
 /* ---------- Console et notifications ---------- */
 const toastEl = $('#toast');
 function toast(html) {
+  if ($('.app').classList.contains('zen')) return;
   toastEl.innerHTML = html; toastEl.classList.add('vu');
   clearTimeout(toast.t); toast.t = setTimeout(() => toastEl.classList.remove('vu'), 3200);
 }
@@ -1834,6 +2284,7 @@ const COMMANDES = {
      ['vent() pluie() automne()', 'la météo du jardin'], ['jour() nuit() ambiance()', 'l’ambiance'], ['tour()', 'tour du monde, une fleur après l’autre'],
      ['region("Asie")', 'Europe, Asie, Afrique, Amériques, Océanie, Tout'], ['fiche("sakura")', 'la fiche d’une fleur'], ['quiz()', 'devinez le pays'],
      ['creer(couleur="bleu", petales=7)', 'inventez une fleur'], ['herbier()', 'toutes les fleurs, avec recherche'], ['photo()', 'une image du jardin'],
+     ['carnet()', 'vos découvertes, région par région'], ['zen()', 'plein écran, le jardin pousse tout seul'], ['accueil()', 'l’écran de bienvenue'],
      ['nouveau()', 'repartir de zéro'], ['vider() effacer()', 'vide le jardin / la console']]
       .forEach(([c, d]) => ecrire('  <span class="f">' + esc(c).replace(/(&quot;[^&]*&quot;)/g, '<span class="s">$1</span>') + '</span>  <span class="c"># ' + esc(d) + '</span>', true));
     ecrire('<span class="c"># astuce : touchez le sol pour semer, touchez une fleur deux fois pour sa fiche</span>', true);
@@ -1931,6 +2382,9 @@ const COMMANDES = {
   herbier() { panneau('herbier', true); filtres(); grille(); },
   liste() { COMMANDES.herbier(); },
   menu() { menu(); },
+  carnet,
+  zen() { zen(); },
+  accueil,
   effacer() { con.innerHTML = ''; },
 };
 COMMANDES.help = COMMANDES.aide; COMMANDES.clear = COMMANDES.effacer; COMMANDES.créer = COMMANDES.creer; COMMANDES.undo = COMMANDES.annuler;
@@ -1959,6 +2413,7 @@ cmd.addEventListener('keydown', e => {
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-c]'); if (!b) return;
   const dansMenu = b.closest('#menu');
+  if (b.closest('#accueil')) panneau('accueil', false);
   executer(b.dataset.c);
   if (dansMenu && !/^menu/.test(b.dataset.c)) menu(false);
 });
@@ -1966,6 +2421,7 @@ document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
   $$('.panneau.ouvert').forEach(p => panneau(p.id, false));
   menu(false); $('#pop').classList.remove('ouvert');
+  if ($('.app').classList.contains('zen')) zen(false);
 });
 function console_(on) {
   $('.app').classList.toggle('console-ouverte', on);
@@ -1977,7 +2433,8 @@ $('#b-console').onclick = () => console_(!$('.app').classList.contains('console-
 console_(lire('jardin-console', false));
 
 const fj = fleurDuJour();
-$('#b-jour-fleur').innerHTML = '☼ <span class="c">du jour :</span> ' + esc(fj.nom);
+$('#b-jour-fleur').innerHTML = '☼ <span class="c lbl">du jour :</span> ' + esc(fj.nom);
+majCarnet(); savoir();
 ecrire('<span class="c"># Flower World · ' + FLEURS.length + ' fleurs · aide() pour toutes les commandes</span>', true);
 puces();
 mettreAmbiance(ambiance, false);
@@ -1986,6 +2443,7 @@ addEventListener('hashchange', routeFiche);
 const demarrer = async () => {
   await jardinEcran.taille();
   if (!restaurer()) executer('planter()');
+  if (!lire('jardin-bienvenue', 0) && !location.hash) accueil();
   routeFiche();
 };
 (document.fonts ? document.fonts.ready : Promise.resolve()).then(demarrer, demarrer);
@@ -2062,11 +2520,6 @@ def construire(sortie, variantes, graine, bavard=True):
     js = json.dumps(donnees, ensure_ascii=False).replace("</", "<\\/")
     page = (PAGE.replace("__DONNEES__", js)
                 .replace("__REGIONS__", json.dumps(REGIONS, ensure_ascii=False))
-                .replace("__NBPAYS__", str(len({e["pays"] for e in CATALOGUE})))
-                .replace("__NBPAYS__", str(len({e["pays"] for e in CATALOGUE})))
-                .replace("__NBPAYS__", str(len({e["pays"] for e in CATALOGUE})))
-                .replace("__NBPAYS__", str(len({e["pays"] for e in CATALOGUE})))
-                .replace("__NBPAYS__", str(len({e["pays"] for e in CATALOGUE})))
                 .replace("__NBPAYS__", str(len({e["pays"] for e in CATALOGUE})))
                 .replace("__NB__", str(len(CATALOGUE))))
     with open(os.path.join(sortie, "index.html"), "w", encoding="utf-8") as fh:
