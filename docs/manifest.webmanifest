@@ -1,12 +1,12 @@
 {
-  "name": "Jardin du monde",
-  "short_name": "Jardin",
+  "name": "Flower World",
+  "short_name": "Flower World",
   "description": "Des fleurs du monde entier, dessinées par un script Python.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0d1117",
-  "theme_color": "#0d1117",
+  "background_color": "#06090d",
+  "theme_color": "#06090d",
   "lang": "fr",
   "icons": [
     {
