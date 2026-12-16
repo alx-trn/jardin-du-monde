@@ -2,7 +2,7 @@
 
 **Site : https://alx-trn.github.io/jardin-du-monde/**
 
-22 fleurs de 22 pays, dessinées par un script Python (sans bibliothèque), avec une page Web façon terminal Python qui marche hors ligne.
+22 fleurs de 22 pays, dessinées par un script Python (sans bibliothèque), avec une page Web façon terminal Python : chaque fleur se construit caractère par caractère en art ASCII coloré. Marche hors ligne.
 
 ```bash
 python3 jardin_du_monde.py --ouvrir          # crée le dossier « jardin » et ouvre la page

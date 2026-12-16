@@ -40,7 +40,7 @@ import sys
 import webbrowser
 import zlib
 
-VERSION = "2.0"
+VERSION = "3.0"
 
 # ---------------------------------------------------------------------------
 # Petits outils
@@ -758,7 +758,7 @@ PAGE = r"""<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Jardin du monde</title>
-<meta name="claude:search" content="Un jardin de 22 fleurs de 22 pays présenté comme un terminal Python : on tape ou on clique des commandes comme planter(), vent() ou fiche(&quot;sakura&quot;) et les fleurs poussent en couleur sur l’écran noir. Herbier affiché comme une sortie de console, fiches de chaque fleur, filtres par région. Ressemble à une console REPL Python ou à un terminal de développeur.">
+<meta name="claude:search" content="Un jardin de 22 fleurs de 22 pays présenté comme un terminal Python : on tape ou on clique des commandes comme planter(), vent() ou fiche(&quot;sakura&quot;) et chaque fleur se construit caractère par caractère en art ASCII coloré sur l’écran noir. Herbier affiché comme une sortie de console, fiches de chaque fleur, filtres par région. Ressemble à une console REPL Python ou à un terminal de développeur.">
 <meta name="theme-color" content="#0d1117">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -787,20 +787,9 @@ h1{font-size:clamp(26px,5vw,44px);line-height:1.05;margin:4px 0 6px;color:var(--
 h1::before{content:"$ ";color:var(--gris)}
 .banniere{margin:0;color:var(--gris);white-space:pre-wrap}
 /* scène */
-#scene{position:relative;height:min(52vh,500px);min-height:330px;margin:12px 0;border:1px dashed var(--ligne);border-radius:8px;overflow:hidden;
+#scene{position:relative;height:min(62vh,600px);min-height:400px;margin:12px 0;border:1px dashed var(--ligne);border-radius:8px;overflow:hidden;
  background:radial-gradient(ellipse at 50% 120%,#0f2a17 0,#010409 70%)}
-#etoiles{position:absolute;inset:0 0 40% 0;color:#3b4350;font-size:13px;line-height:1.3;white-space:pre;overflow:hidden;pointer-events:none;user-select:none}
-#herbe{position:absolute;left:0;right:0;bottom:0;height:34%;color:#1f6f35;font-size:13px;line-height:1.25;white-space:pre;overflow:hidden;pointer-events:none;user-select:none}
-#plantes{position:absolute;inset:auto 0 0 0;height:50%}
-.plante{position:absolute;bottom:0;width:calc(var(--t) * clamp(92px,12vw,140px));transform:translateX(-50%);cursor:pointer;border:0;background:none;padding:0;-webkit-tap-highlight-color:transparent}
-.plante svg{display:block;width:100%;height:auto;overflow:visible;transform-origin:50% 100%}
-.plante .tige{transform-box:fill-box;transform-origin:50% 100%;animation:pousse .9s cubic-bezier(.3,.7,.3,1) both;animation-delay:var(--d)}
-.plante .tete{transform-box:fill-box;transform-origin:50% 50%;animation:eclot .8s cubic-bezier(.3,1.5,.5,1) both;animation-delay:calc(var(--d) + .55s)}
-.vent .plante svg{animation:balance var(--v) ease-in-out infinite alternate;animation-delay:calc(var(--d) * -3)}
-.plante:focus-visible{outline:2px solid var(--vert);outline-offset:2px}
-@keyframes pousse{from{transform:scaleY(0)}to{transform:scaleY(1)}}
-@keyframes eclot{from{transform:scale(0) rotate(-40deg)}to{transform:scale(1)}}
-@keyframes balance{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+#ecran{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer;touch-action:manipulation}
 #bulle{position:absolute;z-index:600;background:#161b22;border:1px solid var(--vert);color:var(--ink);padding:6px 10px;border-radius:6px;
  pointer-events:none;transform:translate(-50%,-100%);white-space:nowrap;font-size:13px;transition:opacity .2s}
 #vide{position:absolute;left:0;right:0;top:40%;text-align:center;color:var(--gris);padding:0 12px}
@@ -833,8 +822,7 @@ section.term{margin-top:16px}
 .region-titre:first-child{margin-top:0}
 .carte{display:flex;flex-direction:column;text-align:left;border:1px solid var(--ligne);background:#0d1117;border-radius:8px;padding:8px 10px 10px;cursor:pointer}
 .carte:hover{border-color:var(--vert)}
-.carte .img{border-bottom:1px dashed var(--ligne);padding:4px 18px 0;margin-bottom:8px}
-.carte svg{display:block;width:100%;height:auto}
+.carte canvas{display:block;width:100%;aspect-ratio:200/260;border-bottom:1px dashed var(--ligne);margin-bottom:8px}
 .carte b{color:var(--vert);font-size:15px}
 .carte span{font-size:13px}
 /* fiche */
@@ -842,8 +830,7 @@ section.term{margin-top:16px}
 #fiche.ouvert{display:grid}
 #fiche .term{max-width:780px;width:100%;max-height:calc(100% - 10px);overflow:auto}
 #fiche .corps{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:18px;padding:16px}
-#f-img{border:1px dashed var(--ligne);border-radius:8px;padding:10px 24px 0;background:radial-gradient(ellipse at 50% 120%,#0f2a17 0,#010409 70%);align-self:start}
-#f-img svg{display:block;width:100%;height:auto}
+#f-img{display:block;width:100%;aspect-ratio:200/260;border:1px dashed var(--ligne);border-radius:8px;background:#010409;align-self:start}
 #f-sortie{margin:0;white-space:pre-wrap;font-size:14px}
 #fiche .cmds{margin-top:14px}
 #fermer{margin-left:auto;min-width:44px;min-height:32px;border:1px solid var(--ligne);background:none;border-radius:6px;cursor:pointer;color:var(--gris)}
@@ -851,7 +838,7 @@ section.term{margin-top:16px}
 footer{color:var(--gris);font-size:14px;padding:18px 4px 6px}
 footer p{margin:0 0 6px}
 #etat{color:var(--vert)}
-@media (prefers-reduced-motion:reduce){.plante .tige,.plante .tete,.vent .plante svg,.curseur{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.curseur{animation:none!important}}
 </style>
 </head>
 <body>
@@ -863,9 +850,7 @@ footer p{margin:0 0 6px}
   <p class="banniere">Python 3 · __NB__ fleurs · __NB__ pays · 5 régions
 <span class="c"># Tapez une commande ou touchez un bouton. Essayez </span><span class="f">aide</span>()</p>
   <div id="scene">
-   <div id="etoiles" aria-hidden="true"></div>
-   <div id="herbe" aria-hidden="true"></div>
-   <div id="plantes"></div>
+   <canvas id="ecran" role="img" aria-label="Le jardin, dessiné en caractères ASCII"></canvas>
    <div id="vide" hidden><span class="c"># le jardin est vide :</span> <span class="f">planter</span>()</div>
    <div id="bulle" style="opacity:0"></div>
   </div>
@@ -902,7 +887,7 @@ footer p{margin:0 0 6px}
 <div id="fiche" role="dialog" aria-modal="true" aria-labelledby="f-titre"><div class="term">
  <div class="titre"><i></i><i></i><i></i><span id="f-titre"></span><button id="fermer" aria-label="Fermer">esc</button></div>
  <div class="corps">
-  <div id="f-img"></div>
+  <canvas id="f-img" role="img" aria-label="La fleur en art ASCII"></canvas>
   <div>
    <pre id="f-sortie"></pre>
    <div class="cmds">
@@ -918,7 +903,8 @@ footer p{margin:0 0 6px}
 const FLEURS = __DONNEES__;
 const REGIONS = __REGIONS__;
 const $ = s => document.querySelector(s);
-const plantes = $('#plantes'), bulle = $('#bulle'), vide = $('#vide'), con = $('#console'), cmd = $('#cmd');
+const bulle = $('#bulle'), vide = $('#vide'), con = $('#console'), cmd = $('#cmd');
+const CALME = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let region = 'Tout', tourId = null, ficheF = null, ficheV = 0, histo = [], hi = 0;
 try { region = localStorage.getItem('jardin-region') || 'Tout'; } catch (e) {}
 if (region !== 'Tout' && !REGIONS.includes(region)) region = 'Tout';
@@ -930,63 +916,211 @@ const str = s => '<span class="s">"' + esc(s) + '"</span>';
 const filtre = () => region === 'Tout' ? FLEURS : FLEURS.filter(f => f.region === region);
 const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
-function ecrire(html) {
-  const d = document.createElement('div');
-  d.innerHTML = html;
-  con.appendChild(d);
-  while (con.children.length > 120) con.firstElementChild.remove();
-  con.scrollTop = con.scrollHeight;
-}
-function echo(c) {
-  ecrire('<span class="ok">&gt;&gt;&gt;</span> ' + esc(c).replace(/^(\w+)/, '<span class="f">$1</span>').replace(/(&quot;[^&]*&quot;)/g, '<span class="s">$1</span>'));
-}
+/* ---------- Conversion d'une fleur SVG en art ASCII ---------- */
+const RAMPE = " .'`^\",:;Il!i~+_-?][}{1)(|tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$";
+const BRUIT = "01<>/\\|#$%&*+=?@XYZ";
+const images = new Map(), asciis = new Map();
 
-function decor() {
-  const s = $('#scene'), cols = Math.ceil(s.clientWidth / 7.8) + 2;
-  const herbe = '\\|/,;\'`.ʷ', etoile = '      .     *         .          +        ';
-  let h = '', e = '';
-  for (let r = 0; r < 14; r++) { let l = ''; for (let i = 0; i < cols; i++) l += herbe[(i * 7 + r * 13 + (i * r) % 5) % herbe.length]; h += l + '\n'; }
-  for (let r = 0; r < 14; r++) { let l = ''; for (let i = 0; i < cols; i++) l += etoile[(i * 17 + r * 29 + (i * r) % 7) % etoile.length]; e += l + '\n'; }
-  $('#herbe').textContent = h; $('#etoiles').textContent = e;
+function image(svg) {
+  if (!images.has(svg)) images.set(svg, new Promise((ok, ko) => {
+    const im = new Image();
+    im.onload = () => ok(im);
+    im.onerror = ko;
+    im.src = URL.createObjectURL(new Blob([svg.replace('<svg ', '<svg width="400" height="520" ')], {type: 'image/svg+xml'}));
+  }));
+  return images.get(svg);
 }
 
-function compte() { vide.hidden = plantes.children.length > 0; }
+async function ascii(svg, cols, rows) {
+  const cle = cols + 'x' + rows + svg;
+  if (asciis.has(cle)) return asciis.get(cle);
+  const im = await image(svg);
+  const S = 4, W = cols * S, H = rows * S;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const x = cv.getContext('2d', {willReadFrequently: true});
+  x.drawImage(im, 0, 0, W, H);
+  const d = x.getImageData(0, 0, W, H).data;
+  const N = cols * rows, A = new Float32Array(N), Lu = new Float32Array(N), V = new Float32Array(N);
+  const R = new Uint8Array(N), G = new Uint8Array(N), B = new Uint8Array(N);
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    let sa = 0, sr = 0, sg = 0, sb = 0;
+    for (let y = 0; y < S; y++) for (let xx = 0; xx < S; xx++) {
+      const i = ((r * S + y) * W + c * S + xx) * 4, a = d[i + 3];
+      sa += a; sr += d[i] * a; sg += d[i + 1] * a; sb += d[i + 2] * a;
+    }
+    const k = r * cols + c;
+    A[k] = sa / (S * S * 255);
+    if (sa) { R[k] = sr / sa; G[k] = sg / sa; B[k] = sb / sa; }
+    Lu[k] = (0.299 * R[k] + 0.587 * G[k] + 0.114 * B[k]) / 255;
+    V[k] = A[k] * (0.35 + 0.65 * Lu[k]);
+  }
+  const ch = new Array(N).fill(''), co = new Array(N);
+  const v = (r, c) => (r < 0 || c < 0 || r >= rows || c >= cols) ? 0 : V[r * cols + c];
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    const k = r * cols + c;
+    if (A[k] < 0.22) continue;
+    const gx = v(r-1,c+1) + 2*v(r,c+1) + v(r+1,c+1) - v(r-1,c-1) - 2*v(r,c-1) - v(r+1,c-1);
+    const gy = v(r+1,c-1) + 2*v(r+1,c) + v(r+1,c+1) - v(r-1,c-1) - 2*v(r-1,c) - v(r-1,c+1);
+    const mag = Math.hypot(gx, gy);
+    if (mag > 1.5 && A[k] < 0.85) {
+      const ang = ((Math.atan2(gy, gx) * 180 / Math.PI) + 90 + 180) % 180;
+      ch[k] = ang < 22.5 || ang >= 157.5 ? '-' : ang < 67.5 ? '\\' : ang < 112.5 ? '|' : '/';
+    } else {
+      ch[k] = RAMPE[1 + Math.round((0.12 + 0.88 * Lu[k]) * (RAMPE.length - 2))];
+    }
+    const m = Math.max(R[k], G[k], B[k], 1), f = m < 160 ? 160 / m : 1;
+    co[k] = `rgb(${Math.min(255, R[k] * f) | 0},${Math.min(255, G[k] * f) | 0},${Math.min(255, B[k] * f) | 0})`;
+  }
+  const g = {cols, rows, ch, co};
+  asciis.set(cle, g);
+  return g;
+}
 
+/* ---------- Un écran de caractères qui se remplit petit à petit ---------- */
+class Ecran {
+  constructor(cv, o) {
+    this.cv = cv; this.o = o; this.plantes = []; this.vent = false; this.anim = 0; this.own = null;
+    this.ro = new ResizeObserver(() => this.taille()); this.ro.observe(cv);
+  }
+  taille() {
+    const r = this.cv.getBoundingClientRect(); if (!r.width) return;
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    this.w = r.width; this.h = r.height;
+    this.cv.width = Math.round(r.width * dpr); this.cv.height = Math.round(r.height * dpr);
+    this.ctx = this.cv.getContext('2d'); this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    this.fs = this.o.fs(this.w); this.cw = this.fs * 0.6; this.lh = this.fs * 1.12;
+    this.cols = Math.floor(this.w / this.cw); this.rows = Math.floor(this.h / this.lh);
+    this.fond = this.o.fond ? this.o.fond(this.cols, this.rows) : [];
+    this.plantes.forEach(p => this.preparer(p, false));
+    this.lancer();
+  }
+  async preparer(p, neuf) {
+    if (!this.cols) return;
+    const [cols, rows] = this.o.dims(this, p);
+    const g = await ascii(p.svg, Math.max(4, cols), Math.max(4, rows));
+    p.g = g;
+    p.c0 = Math.round(p.xf * this.cols - g.cols / 2);
+    p.r0 = this.rows - g.rows - Math.round(p.yb * this.rows);
+    if (neuf || !p.ord || p.ord.length !== g.ch.length) {
+      const dur = this.o.duree;
+      p.ord = new Float32Array(g.ch.length);
+      for (let k = 0; k < p.ord.length; k++) {
+        const r = Math.floor(k / g.cols);
+        p.ord[k] = ((g.rows - 1 - r) / g.rows) * dur + Math.random() * dur * 0.18;
+      }
+      if (neuf) p.t0 = performance.now() + p.delai;
+    }
+    this.lancer();
+  }
+  ajouter(f, v, xf, prof, delai) {
+    if (this.plantes.length > 40) this.plantes.shift();
+    const p = {f, svg: f.svg[v], xf, prof, yb: prof * (this.o.haut || 0), delai: CALME ? -1e6 : delai, t0: Infinity, phase: Math.random() * 6};
+    this.plantes.push(p);
+    this.plantes.sort((a, b) => b.prof - a.prof);
+    this.preparer(p, true);
+    return p;
+  }
+  vider() { this.plantes = []; this.lancer(); }
+  lancer() { if (!this.anim) this.anim = requestAnimationFrame(() => { this.anim = 0; if (this.dessiner(performance.now()) || this.vent) this.lancer(); }); }
+  dessiner(now) {
+    if (!this.ctx) return false;
+    const {ctx, cols, rows, cw, lh} = this, N = cols * rows;
+    const ch = new Array(N), co = new Array(N), own = new Int16Array(N).fill(-1);
+    for (const e of this.fond) { ch[e[0]] = e[1]; co[e[0]] = e[2]; }
+    let occupe = false;
+    this.plantes.forEach((p, i) => {
+      const g = p.g; if (!g) { occupe = true; return; }
+      const el = now - p.t0; if (el < 0) { occupe = true; return; }
+      for (let r = 0; r < g.rows; r++) {
+        const gr = p.r0 + r; if (gr < 0 || gr >= rows) continue;
+        const sw = this.vent ? Math.round(Math.sin(now / 700 + p.phase) * 2.4 * ((g.rows - r) / g.rows) ** 1.6) : 0;
+        for (let c = 0; c < g.cols; c++) {
+          const k = r * g.cols + c, s = g.ch[k]; if (!s) continue;
+          const gc = p.c0 + c + sw; if (gc < 0 || gc >= cols) continue;
+          const dt = el - p.ord[k]; if (dt < 0) { occupe = true; continue; }
+          const K = gr * cols + gc;
+          if (dt < 220) { occupe = true; ch[K] = BRUIT[(Math.random() * BRUIT.length) | 0]; co[K] = '#3fb950'; }
+          else { ch[K] = s; co[K] = g.co[k]; }
+          own[K] = i;
+        }
+      }
+    });
+    ctx.clearRect(0, 0, this.w, this.h);
+    ctx.font = `${this.fs}px "JetBrains Mono", ui-monospace, Menlo, monospace`;
+    ctx.textBaseline = 'top';
+    let last = '';
+    for (let K = 0; K < N; K++) {
+      if (!ch[K]) continue;
+      if (co[K] !== last) { ctx.fillStyle = last = co[K]; }
+      ctx.fillText(ch[K], (K % cols) * cw, Math.floor(K / cols) * lh);
+    }
+    this.own = own;
+    return occupe;
+  }
+  touche(x, y) {
+    if (!this.own) return null;
+    const c = Math.floor(x / this.cw), r = Math.floor(y / this.lh);
+    for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+      const K = (r + dr) * this.cols + c + dc;
+      if (K >= 0 && K < this.own.length && this.own[K] >= 0) return this.plantes[this.own[K]];
+    }
+    return null;
+  }
+}
+
+/* ---------- Le jardin ---------- */
+const jardinEcran = new Ecran($('#ecran'), {
+  fs: w => w < 600 ? 6 : 8,
+  haut: 0.3,
+  duree: 1600,
+  dims(e, p) {
+    const px = (1.05 - p.prof * 0.45) * Math.min(Math.max(165, innerWidth * 0.22), 300);
+    const cols = Math.round(px / e.cw);
+    return [cols, Math.round(cols * e.cw * 1.3 / e.lh)];
+  },
+  fond(cols, rows) {
+    const t = [], herbe = "\\|/,;'`.w", hb = Math.max(4, Math.round(rows * 0.2));
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const h = (c * 7 + r * 13 + ((c * r) % 5)) % 97;
+      if (r >= rows - hb) {
+        if (h % 3 === 0) t.push([r * cols + c, herbe[h % herbe.length], h % 2 ? '#1c5f2e' : '#164a25']);
+      } else if (r < rows * 0.45 && h < 3) t.push([r * cols + c, h ? '.' : '*', '#39424f']);
+    }
+    return t;
+  },
+});
+jardinEcran.taille();
+
+function compte() { vide.hidden = jardinEcran.plantes.length > 0; }
 function planter(f, v, x, delai) {
-  if (plantes.children.length > 60) plantes.firstElementChild.remove();
-  const y = hasard(0, 1);
-  const b = document.createElement('button');
-  b.className = 'plante';
-  b.setAttribute('aria-label', f.nom + ', ' + f.pays);
-  b.style.left = (x ?? hasard(4, 96)) + '%';
-  b.style.bottom = (y * 48) + '%';
-  b.style.zIndex = Math.round(300 - y * 200);
-  b.style.setProperty('--t', (1.05 - y * .45).toFixed(2));
-  b.style.setProperty('--d', (delai || 0) + 's');
-  b.style.setProperty('--v', hasard(1.6, 2.8).toFixed(2) + 's');
-  b.innerHTML = f.svg[v ?? Math.floor(Math.random() * f.svg.length)];
-  b.onclick = ev => { ev.stopPropagation(); montrerBulle(b, f); };
-  plantes.appendChild(b);
+  jardinEcran.ajouter(f, v ?? Math.floor(Math.random() * f.svg.length), (x ?? hasard(4, 96)) / 100, hasard(0, 1), (delai || 0) * 1000);
   compte();
 }
 
-function montrerBulle(el, f) {
-  const r = el.getBoundingClientRect(), s = $('#scene').getBoundingClientRect();
+function montrerBulle(p, px, py) {
+  const f = p.f;
   if (montrerBulle.f === f) { montrerBulle.f = null; bulle.style.opacity = 0; executer('fiche("' + f.id + '")'); return; }
   bulle.innerHTML = '<span class="ok">' + esc(f.nom) + '</span> <span class="s">"' + esc(f.pays) + '"</span><br><span class="c"># toucher encore : fiche</span>';
-  bulle.style.left = Math.min(Math.max(r.left + r.width / 2 - s.left, 120), s.width - 120) + 'px';
-  bulle.style.top = (r.top - s.top + 10) + 'px';
+  const w = $('#scene').clientWidth;
+  bulle.style.left = Math.min(Math.max(px, 120), w - 120) + 'px';
+  bulle.style.top = Math.max(py - 8, 50) + 'px';
   bulle.style.opacity = 1;
   clearTimeout(montrerBulle.t);
   montrerBulle.f = f;
   montrerBulle.t = setTimeout(() => { bulle.style.opacity = 0; montrerBulle.f = null; }, 2600);
 }
+$('#ecran').addEventListener('click', e => {
+  const r = e.currentTarget.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  const p = jardinEcran.touche(x, y);
+  if (p) montrerBulle(p, x, y); else { bulle.style.opacity = 0; montrerBulle.f = null; }
+});
 
 function jardin(nb) {
-  plantes.innerHTML = '';
+  jardinEcran.vider();
   const liste = [...filtre()].sort(() => Math.random() - .5);
-  nb = nb || Math.max(9, Math.min(18, Math.round(innerWidth / 70)));
-  for (let i = 0; i < nb; i++) planter(liste[i % liste.length], null, (i + hasard(.2, .8)) * 100 / nb, i * .12);
+  nb = nb || Math.max(5, Math.min(10, Math.round(innerWidth / 125)));
+  for (let i = 0; i < nb; i++) planter(liste[i % liste.length], null, (i + hasard(.2, .8)) * 100 / nb, i * .18);
+  compte();
   return nb;
 }
 
@@ -995,16 +1129,28 @@ function puces() {
     `<button data-c='region("${esc(r)}")' aria-pressed="${r === region}">"${esc(r)}"</button>`).join('') + '<span class="lbl">)</span>';
 }
 
+/* ---------- L'herbier : chaque carte se dessine quand elle apparaît ---------- */
+const optCarte = {fs: () => 5, duree: 1400, dims: e => [e.cols, e.rows]};
 function grille() {
   $('#grille').innerHTML = REGIONS.map(r =>
     `<h3 class="region-titre"># ── ${esc(r)} ${'─'.repeat(24)}</h3>` + FLEURS.filter(f => f.region === r).map(f =>
-      `<button class="carte" data-id="${esc(f.id)}"><div class="img">${f.svg[0]}</div><b>${esc(f.nom)}</b><span><span class="v">pays</span>=${str(f.pays)}</span></button>`).join('')
+      `<button class="carte" data-id="${esc(f.id)}"><canvas aria-hidden="true"></canvas><b>${esc(f.nom)}</b><span><span class="v">pays</span>=${str(f.pays)}</span></button>`).join('')
   ).join('');
+  const io = new IntersectionObserver(es => es.forEach(en => {
+    if (!en.isIntersecting) return;
+    io.unobserve(en.target);
+    const f = FLEURS.find(x => x.id === en.target.closest('.carte').dataset.id);
+    const e = new Ecran(en.target, optCarte);
+    e.taille();
+    e.ajouter(f, 0, .5, 0, 0);
+  }), {rootMargin: '0px 0px -10% 0px'});
+  document.querySelectorAll('.carte canvas').forEach(c => io.observe(c));
 }
 
+/* ---------- La fiche ---------- */
+const ficheEcran = new Ecran($('#f-img'), {fs: w => w < 320 ? 5 : 6, duree: 2200, dims: e => [e.cols, e.rows]});
 function ouvrir(f, v) {
   ficheF = f; ficheV = v ?? 0;
-  $('#f-img').innerHTML = f.svg[ficheV];
   $('#f-titre').textContent = 'fiche("' + f.id + '")';
   $('#f-sortie').innerHTML =
     '<span class="ok">&gt;&gt;&gt;</span> <span class="f">fiche</span>(' + str(f.id) + ')\n' +
@@ -1016,9 +1162,24 @@ function ouvrir(f, v) {
     '  <span class="v">variante</span>=<span class="o">' + (ficheV + 1) + '</span>/<span class="o">' + f.svg.length + '</span>,\n)\n' +
     '<span class="c"># ' + esc(f.fait) + '</span>';
   $('#fiche').classList.add('ouvert');
+  ficheEcran.taille();
+  ficheEcran.vider();
+  ficheEcran.ajouter(f, ficheV, .5, 0, 150);
   $('#fermer').focus();
 }
 function fermer() { $('#fiche').classList.remove('ouvert'); }
+
+/* ---------- Console ---------- */
+function ecrire(html) {
+  const d = document.createElement('div');
+  d.innerHTML = html;
+  con.appendChild(d);
+  while (con.children.length > 120) con.firstElementChild.remove();
+  con.scrollTop = con.scrollHeight;
+}
+function echo(c) {
+  ecrire('<span class="ok">&gt;&gt;&gt;</span> ' + esc(c).replace(/^(\w+)/, '<span class="f">$1</span>').replace(/(&quot;[^&]*&quot;)/g, '<span class="s">$1</span>'));
+}
 
 function tour() {
   const on = !tourId;
@@ -1026,15 +1187,15 @@ function tour() {
   if (!on) { clearInterval(tourId); tourId = null; ecrire('<span class="c"># tour du monde arrêté</span>'); return; }
   const liste = [...filtre()].sort(() => Math.random() - .5);
   let i = 0;
-  plantes.innerHTML = '';
+  jardinEcran.vider();
   const pas = () => {
     const f = liste[i % liste.length];
     planter(f, null, null, 0);
-    ecrire('<span class="c">  ✿</span> ' + str(f.pays).padEnd(10) + ' <span class="c">→</span> ' + esc(f.nom));
+    ecrire('<span class="c">  ✿</span> ' + str(f.pays) + ' <span class="c">→</span> ' + esc(f.nom));
     i++;
   };
   pas();
-  tourId = setInterval(pas, 2200);
+  tourId = setInterval(pas, 2400);
 }
 
 const trouver = a => {
@@ -1045,23 +1206,24 @@ const trouver = a => {
 const COMMANDES = {
   aide() {
     [['planter(n)', 'plante un jardin (n fleurs)'], ['hasard()', 'ajoute une fleur au hasard'], ['vent()', 'fait souffler le vent'],
-     ['tour()', 'tour du monde, une fleur après l’autre'], ['vider()', 'vide le jardin'], ['region("Asie")', 'filtre : Europe, Asie, Afrique, Amériques, Océanie, Tout'],
+     ['tour()', 'tour du monde, une fleur après l’autre'], ['vider()', 'vide le jardin'], ['region("Asie")', 'Europe, Asie, Afrique, Amériques, Océanie, Tout'],
      ['fiche("sakura")', 'ouvre la fiche d’une fleur (nom, id ou pays)'], ['liste()', 'toutes les fleurs'], ['effacer()', 'efface la console']]
       .forEach(([c, d]) => ecrire('  <span class="f">' + esc(c).replace(/(&quot;.*&quot;)/, '<span class="s">$1</span>') + '</span>' + ' '.repeat(Math.max(1, 17 - c.length)) + '<span class="c"># ' + esc(d) + '</span>'));
   },
   planter(a) {
-    const n = Math.max(1, Math.min(40, parseInt(a) || 0)) ;
-    const k = jardin(parseInt(a) ? n : 0);
-    ecrire('<span class="ok">[OK]</span> <span class="o">' + k + '</span> fleurs plantées' + (region !== 'Tout' ? ' · region=' + str(region) : ''));
+    const n = parseInt(a);
+    const k = jardin(n ? Math.max(1, Math.min(30, n)) : 0);
+    ecrire('<span class="ok">[OK]</span> <span class="o">' + k + '</span> fleurs en construction' + (region !== 'Tout' ? ' · region=' + str(region) : ''));
   },
   hasard() { const f = choix(filtre()); planter(f, null, null, 0); ecrire('<span class="ok">[OK]</span> ' + esc(f.nom) + ' <span class="c">#</span> ' + str(f.pays)); },
   vent() {
-    const on = $('#scene').classList.toggle('vent');
-    $('#b-vent').setAttribute('aria-pressed', on);
-    ecrire(on ? '<span class="c"># ~ ~ ~ le vent se lève</span>' : '<span class="c"># le vent tombe</span>');
+    jardinEcran.vent = !jardinEcran.vent;
+    jardinEcran.lancer();
+    $('#b-vent').setAttribute('aria-pressed', jardinEcran.vent);
+    ecrire(jardinEcran.vent ? '<span class="c"># ~ ~ ~ le vent se lève</span>' : '<span class="c"># le vent tombe</span>');
   },
   tour,
-  vider() { plantes.innerHTML = ''; compte(); ecrire('<span class="v">None</span>'); },
+  vider() { jardinEcran.vider(); compte(); ecrire('<span class="v">None</span>'); },
   region(a) {
     const r = ['Tout', ...REGIONS].find(x => norm(x) === norm(a || 'Tout'));
     if (!r) return ecrire('<span class="k">ValueError</span>: région inconnue ' + str(a) + '. Choix : ' + ['Tout', ...REGIONS].map(str).join(', '));
@@ -1116,12 +1278,13 @@ $('#fiche').onclick = e => { if (e.target.id === 'fiche') fermer(); };
 $('#f-autre').onclick = () => ouvrir(ficheF, (ficheV + 1) % ficheF.svg.length);
 $('#f-planter').onclick = () => { planter(ficheF, ficheV, null, 0); fermer(); ecrire('<span class="ok">[OK]</span> ' + esc(ficheF.nom) + ' plantée'); $('#scene').scrollIntoView({behavior: 'smooth', block: 'center'}); };
 document.addEventListener('keydown', e => { if (e.key === 'Escape') fermer(); });
-$('#scene').addEventListener('click', e => { if (!e.target.closest('.plante')) bulle.style.opacity = 0; });
-const ro = new ResizeObserver(decor); ro.observe($('#scene'));
 
 ecrire('<span class="c"># Jardin du monde · __NB__ fleurs prêtes à pousser</span>');
-puces(); grille(); decor();
-executer('planter()');
+puces(); grille();
+const routeFiche = () => { const m = location.hash.match(/^#fiche-([\w-]+)$/); const f = m && FLEURS.find(x => x.id === m[1]); if (f) ouvrir(f); };
+addEventListener('hashchange', routeFiche);
+const demarrer = () => { jardinEcran.taille(); executer('planter()'); routeFiche(); };
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(demarrer, demarrer);
 
 const etat = $('#etat');
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
