@@ -40,7 +40,7 @@ import sys
 import webbrowser
 import zlib
 
-VERSION = "7.0"
+VERSION = "8.0"
 
 # ---------------------------------------------------------------------------
 # Petits outils
@@ -1280,17 +1280,43 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .pil:hover{border-color:#3a4552}
 .pil b{color:var(--vert2);font-weight:600}
 #b-jour-fleur{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}
-#b-carnet{margin-left:auto;flex:none}
-#savoir{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;height:1.5em;line-height:1.5;text-align:left;padding:0;border:0;background:none;font-size:12.5px;color:#c9d1d9}
-#savoir-txt{transition:opacity .25s}
-@media(max-width:600px){#savoir{-webkit-line-clamp:2;height:3em}}
 @media(max-width:400px){.sous .lbl{display:none}}
-@media(max-height:500px){#savoir{display:none}}
+/* le saviez-vous ? (en bas) */
+#savoir{flex:none;display:block;width:100%;text-align:left;padding:8px calc(14px + env(safe-area-inset-right,0px)) 8px calc(14px + env(safe-area-inset-left,0px));border:0;border-top:1px solid var(--ligne);background:#080c11;font-size:12.5px;line-height:1.5;color:#c9d1d9}
+#savoir:hover{background:#0b1118}
+#savoir .titre{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#savoir .titre b{color:var(--jaune);font-weight:600}
+#savoir-txt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;height:3em;color:#aeb7c2}
+#savoir .titre,#savoir-txt{transition:opacity .25s}
+.console-ouverte #savoir{display:none}
+@media(max-height:560px){#savoir{display:none}}
+.onglets .badge{font-style:normal;font-size:10.5px;color:var(--vert2);margin-left:3px}
+/* fiche : voisines + écouter */
+.voisines{margin-top:12px;font-size:13px;color:var(--gris)}
+.voisines div{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.voisines button{min-height:34px;padding:0 11px;border-radius:999px;border:1px solid var(--ligne);background:var(--carte);color:var(--ink);font-size:12.5px}
+.voisines button i{font-style:normal;color:var(--vert);margin-left:4px}
 /* mode zen */
 .zen .haut,.zen .sous,.zen .onglets,.zen #tiroir,.zen #toast,.zen .indice{display:none!important}
-#zen-sortie{position:absolute;z-index:9;top:calc(10px + env(safe-area-inset-top,0px));right:calc(10px + env(safe-area-inset-right,0px));height:34px;padding:0 12px;border-radius:999px;border:1px solid #ffffff22;background:#0b111a99;color:var(--ink);font-size:13px;opacity:.4;transition:opacity .2s}
-#zen-sortie:hover,#zen-sortie:focus-visible{opacity:1}
+.zen #savoir{display:none!important}
+#zen-ctl{position:absolute;z-index:9;top:calc(8px + env(safe-area-inset-top,0px));right:calc(8px + env(safe-area-inset-right,0px));display:flex;gap:4px;opacity:.14;transition:opacity .6s}
+#zen-ctl[hidden]{display:none}
+#zen-ctl.reveil,#zen-ctl:hover,#zen-ctl:focus-within{opacity:.75}
+#zen-ctl button{width:30px;height:30px;padding:0;border:0;border-radius:50%;background:none;color:#cfd8e3;font-size:14px;line-height:30px}
 /* accueil */
+.a-page h3{margin:0 0 6px;font-size:18px}
+.a-page p{margin:0 0 8px}
+.a-nav{display:flex;align-items:center;gap:8px;margin-top:16px}
+.points{display:flex;gap:6px;margin-right:auto}
+.points i{width:8px;height:8px;border-radius:50%;background:#2b3440}
+.points i.on{background:var(--vert2)}
+.a-nav button{min-height:42px;padding:0 14px;border-radius:10px;border:1px solid var(--ligne);background:var(--carte);color:var(--gris)}
+.a-nav button.go{background:var(--vert);border-color:var(--vert);color:#04140a;font-weight:800}
+.barre{height:10px;border-radius:999px;background:#1a222c;overflow:hidden;margin:6px 0 4px}
+.barre i{display:block;height:100%;background:linear-gradient(90deg,var(--vert),var(--vert2));border-radius:999px}
+.chiffres{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.chiffres div{padding:10px;border:1px solid var(--ligne);border-radius:10px;background:var(--carte);text-align:center;font-size:12px;color:var(--gris)}
+.chiffres b{display:block;font-size:20px;color:var(--ink)}
 .gestes{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:7px;font-size:14px}
 .gestes li{padding:8px 10px;border:1px solid var(--ligne);border-radius:10px;background:var(--carte)}
 .gestes b{color:var(--jaune);font-weight:600}
@@ -1412,27 +1438,26 @@ form#invite label{color:var(--vert);font-weight:800;flex:none}
   <div class="ligne1">
    <div class="choixreg"><button class="pil" id="b-region" aria-haspopup="true" aria-controls="pop"></button><div id="pop" role="menu"></div></div>
    <button class="pil" id="b-jour-fleur" data-c="fleur_du_jour()"></button>
-   <button class="pil" id="b-carnet" data-c="carnet()" aria-label="Carnet de découvertes"></button>
   </div>
-  <button id="savoir" aria-label="Le saviez-vous ? Ouvrir la fiche"><span class="c"># le saviez-vous ?</span> <span id="savoir-txt"></span></button>
  </div>
  <div id="scene">
   <canvas id="ecran" role="img" aria-label="Le jardin, dessiné en caractères ASCII"></canvas>
-  <button id="zen-sortie" hidden>✕ quitter le mode zen</button>
+  <div id="zen-ctl" hidden><button id="zen-son" aria-label="Couper la musique">♪</button><button id="zen-sortie" aria-label="Quitter le mode zen">✕</button></div>
   <div id="vide" hidden>Le jardin est vide.<br><span class="c">Touchez le sol pour semer, ou</span> <span class="f">planter</span>()</div>
   <div id="bulle" style="opacity:0"></div>
   <div id="toast" aria-live="polite"></div>
   <div class="indice" id="indice">touchez le sol pour semer</div>
  </div>
+ <button id="savoir" aria-label="Le saviez-vous ? Ouvrir la fiche"><span class="titre"><span class="c"># le saviez-vous ?</span> <b id="savoir-nom"></b></span><span id="savoir-txt"></span></button>
  <section id="tiroir" aria-label="Console">
   <div id="console"></div>
   <form id="invite" autocomplete="off"><label for="cmd">&gt;&gt;&gt;</label><input id="cmd" type="text" enterkeyhint="go" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder='planter()  ·  bouquet("sakura")  ·  aide()'></form>
  </section>
  <nav class="onglets" aria-label="Actions">
   <button class="go" data-c="planter()"><b>✿&#xFE0E;</b><span>planter</span></button>
-  <button data-c="hasard()"><b>+</b><span>hasard</span></button>
-  <button data-c="herbier()"><b>▤</b><span>herbier</span></button>
+  <button data-c="herbier()"><b>▤</b><span>herbier<i class="badge" id="t-carnet"></i></span></button>
   <button data-c="quiz()"><b>?</b><span>quiz</span></button>
+  <button data-c="zen()"><b>☯&#xFE0E;</b><span>zen</span></button>
   <button id="b-console" aria-pressed="false"><b>›_</b><span>console</span></button>
  </nav>
 </main>
@@ -1441,34 +1466,19 @@ form#invite label{color:var(--vert);font-weight:800;flex:none}
 <aside id="menu" aria-label="Menu" aria-hidden="true">
  <div class="entete"><b>Menu</b><button class="icone" id="fermer-menu" aria-label="Fermer le menu">✕</button></div>
  <div class="corps">
-  <h4># jardin</h4>
+  <h4># jardin <span class="c">· sauvegardé automatiquement</span></h4>
   <div class="cmds">
-   <button class="go" data-c="planter()">planter()</button>
    <button data-c="bouquet()">bouquet()</button>
    <button data-c="favoris()">favoris()</button>
-   <button class="b-tour" data-c="tour()" aria-pressed="false">tour()</button>
+   <button data-c="photo()">photo()</button>
    <button data-c="annuler()">annuler()</button>
-   <button data-c="zen()">zen()</button>
    <button data-c="vider()">vider()</button>
   </div>
-  <h4># ambiance</h4>
+  <h4># météo</h4>
   <div class="cmds">
-   <button class="b-jour" data-c="jour()" aria-pressed="false">jour()</button>
-   <button class="b-nuit" data-c="nuit()" aria-pressed="false">nuit()</button>
    <button class="b-vent" data-c="vent()" aria-pressed="false">vent()</button>
    <button class="b-pluie" data-c="pluie()" aria-pressed="false">pluie()</button>
    <button class="b-automne" data-c="automne()" aria-pressed="false">automne()</button>
-  </div>
-  <h4># régions</h4>
-  <div class="cmds reg" id="regions"></div>
-  <h4># découvrir</h4>
-  <div class="cmds">
-   <button data-c="fleur_du_jour()">fleur_du_jour()</button>
-   <button data-c="quiz()">quiz()</button>
-   <button data-c="herbier()">herbier()</button>
-   <button data-c="carnet()">carnet()</button>
-   <button data-c="accueil()">accueil()</button>
-   <span class="c" id="m-record" style="align-self:center"></span>
   </div>
   <h4># créer une fleur</h4>
   <div class="creer">
@@ -1478,11 +1488,11 @@ form#invite label{color:var(--vert);font-weight:800;flex:none}
    <label for="c-nom">nom<input type="text" id="c-nom" maxlength="24" placeholder="Ma fleur"></label>
    <div class="cmds" style="margin-top:0"><button class="go" id="c-go">creer()</button></div>
   </div>
-  <h4># mon jardin <span class="c">· sauvegardé automatiquement</span></h4>
+  <h4># aide</h4>
   <div class="cmds">
-   <button data-c="photo()">photo()</button>
-   <button data-c="nouveau()">nouveau()</button>
+   <button data-c="accueil()">accueil()</button>
    <button data-c="aide()">aide()</button>
+   <span class="c" id="m-record" style="align-self:center"></span>
   </div>
  </div>
 </aside>
@@ -1507,9 +1517,11 @@ form#invite label{color:var(--vert);font-weight:800;flex:none}
     <button class="go" id="f-planter">planter_ici()</button>
     <button id="f-autre">variante()</button>
     <button id="f-fav" aria-pressed="false">♡ favori</button>
+    <button id="f-ecouter">♪ écouter()</button>
     <button id="f-lien">lien()</button>
     <button id="f-arracher" hidden>arracher()</button>
    </div>
+   <div class="voisines" id="f-voisines"></div>
   </div>
  </div>
 </div></div>
@@ -1519,17 +1531,27 @@ form#invite label{color:var(--vert);font-weight:800;flex:none}
  <div class="corps">
   <canvas id="a-img" class="toile" role="img" aria-label="La fleur du jour en art ASCII"></canvas>
   <div>
-   <p style="margin:0"><b>__NB__ fleurs</b> de <b>__NBPAYS__ pays</b>, dessinées en art ASCII qui pousse caractère par caractère. Elles marchent aussi hors ligne.</p>
-   <p class="c" id="a-jour" style="margin:8px 0 0"></p>
-   <ul class="gestes">
-    <li><b>touchez le sol</b> pour semer une fleur</li>
-    <li><b>touchez une fleur</b> pour son nom, deux fois pour sa fiche</li>
-    <li><b>▤ carnet</b> : ouvrez les fiches pour découvrir les __NB__ fleurs</li>
-    <li><b>≡</b> ambiances, bouquet, mode zen, créer sa fleur…</li>
-   </ul>
-   <div id="a-regions"></div>
-   <p class="c" id="a-stats" style="margin:10px 0 0;font-size:13px"></p>
-   <div class="cmds"><button class="go" id="a-go">commencer()</button><button data-c="herbier()">herbier()</button><button data-c="zen()">zen()</button></div>
+   <section class="a-page">
+    <h3>__NB__ fleurs, __NBPAYS__ pays</h3>
+    <p>Chaque fleur pousse caractère par caractère, comme dans un terminal. L’app marche aussi hors ligne.</p>
+    <p class="c" id="a-jour"></p>
+    <div id="a-regions"></div>
+   </section>
+   <section class="a-page" hidden>
+    <h3>Comment jouer</h3>
+    <ul class="gestes">
+     <li><b>touchez le sol</b> : une fleur pousse à cet endroit</li>
+     <li><b>touchez une fleur deux fois</b> : sa fiche et son histoire</li>
+     <li><b>▤ herbier</b> et <b>? quiz</b> : découvrez les __NB__ fleurs</li>
+    </ul>
+   </section>
+   <section class="a-page" hidden>
+    <h3>Votre carnet</h3>
+    <p class="c" id="a-carnet-txt"></p>
+    <div class="barre"><i id="a-barre"></i></div>
+    <div class="chiffres"><div><b id="a-vus">0</b>découvertes</div><div><b id="a-fav">0</b>favoris</div><div><b id="a-rec">0</b>record quiz</div></div>
+   </section>
+   <div class="a-nav"><span class="points"><i></i><i></i><i></i></span><button id="a-passer">passer</button><button class="go" id="a-suiv">suivant →</button></div>
   </div>
  </div>
 </div></div>
@@ -1987,7 +2009,6 @@ function mettreAmbiance(a, dire) {
 
 function puces() {
   const b = (r, cls) => `<button ${cls || ''} data-c='region("${esc(r)}")' aria-pressed="${r === region}">${r === 'Tout' ? 'Tout le monde' : esc(r)}</button>`;
-  $('#regions').innerHTML = ['Tout', ...REGIONS].map(r => b(r)).join('');
   $('#pop').innerHTML = ['Tout', ...REGIONS].map(r => b(r, 'role="menuitem"')).join('');
   $('#b-region').innerHTML = '<b>●</b> ' + (region === 'Tout' ? 'Tout le monde' : esc(region)) + ' ▾';
 }
@@ -2003,7 +2024,7 @@ const garderFavoris = () => garder('jardin-favoris', [...favoris]);
 /* ---------- Carnet de découvertes ---------- */
 let vus = new Set(lire('jardin-vus', []).filter(id => FLEURS.some(f => f.id === id)));
 function majCarnet() {
-  $('#b-carnet').innerHTML = '▤ <span class="lbl c">carnet </span><b>' + vus.size + '</b><span class="c">/' + FLEURS.length + '</span>';
+  $('#t-carnet').textContent = vus.size + '/' + FLEURS.length;
 }
 function decouvrir(f) {
   if (!f || !FLEURS.includes(f) || vus.has(f.id)) return;
@@ -2025,41 +2046,114 @@ function carnet() {
 let savoirF = null;
 function savoir() {
   savoirF = choix(FLEURS.filter(f => f !== savoirF));
-  const el = $('#savoir-txt'); el.style.opacity = 0;
-  setTimeout(() => { el.innerHTML = esc(savoirF.fait) + ' <span class="s">· ' + esc(savoirF.nom) + ', ' + esc(savoirF.pays) + '</span>'; el.style.opacity = 1; }, 260);
+  const el = $('#savoir-txt'), t = $('#savoir .titre'); el.style.opacity = t.style.opacity = 0;
+  setTimeout(() => {
+    $('#savoir-nom').textContent = savoirF.nom + ' · ' + savoirF.pays;
+    el.textContent = savoirF.fait; el.style.opacity = t.style.opacity = 1;
+  }, 260);
 }
 $('#savoir').onclick = () => { if (savoirF) ouvrir(savoirF); };
 setInterval(() => { if (!document.hidden && !$('.app').classList.contains('zen')) savoir(); }, 15000);
 
+/* ---------- Musique d'ambiance (générée, sans fichier) ---------- */
+const musique = {
+  ctx: null, maitre: null, ids: [], k: 0,
+  demarrer() {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    this.arreter(true);
+    const ctx = this.ctx = new AC();
+    if (ctx.state === 'suspended') ctx.resume();
+    const m = this.maitre = ctx.createGain(); m.gain.value = 0; m.connect(ctx.destination);
+    m.gain.linearRampToValueAtTime(.5, ctx.currentTime + 4);
+    // écho doux
+    const d = ctx.createDelay(2), fb = ctx.createGain(), lp = ctx.createBiquadFilter();
+    d.delayTime.value = .48; fb.gain.value = .42; lp.type = 'lowpass'; lp.frequency.value = 1800;
+    d.connect(lp); lp.connect(fb); fb.connect(d); lp.connect(m);
+    this.echo = d;
+    const f = n => 440 * Math.pow(2, (n - 69) / 12);
+    const accords = [[48, 55, 64, 71], [45, 52, 60, 67], [41, 48, 57, 64], [43, 50, 59, 66]];
+    const gamme = [72, 74, 76, 79, 81, 84, 86, 88];
+    const nappe = () => {
+      const t = ctx.currentTime, ac = accords[this.k++ % accords.length];
+      ac.forEach(n => [-4, 4].forEach(det => {
+        const o = ctx.createOscillator(), g = ctx.createGain(), fl = ctx.createBiquadFilter();
+        o.type = 'triangle'; o.frequency.value = f(n); o.detune.value = det;
+        fl.type = 'lowpass'; fl.frequency.value = 700;
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.035, t + 3); g.gain.linearRampToValueAtTime(0, t + 10);
+        o.connect(fl); fl.connect(g); g.connect(m); o.start(t); o.stop(t + 10.2);
+      }));
+    };
+    const goutte = () => {
+      const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = f(gamme[Math.floor(Math.random() * gamme.length)]);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.05, t + .02); g.gain.exponentialRampToValueAtTime(.0005, t + 2.6);
+      o.connect(g); g.connect(m); g.connect(d); o.start(t); o.stop(t + 2.7);
+      this.ids.push(setTimeout(goutte, 900 + Math.random() * 2600));
+    };
+    nappe(); this.ids.push(setInterval(nappe, 8000)); this.ids.push(setTimeout(goutte, 1500));
+  },
+  arreter(vite) {
+    this.ids.forEach(i => { clearTimeout(i); clearInterval(i); }); this.ids = [];
+    const ctx = this.ctx; if (!ctx) return;
+    this.ctx = null;
+    try { this.maitre.gain.cancelScheduledValues(ctx.currentTime); this.maitre.gain.setValueAtTime(this.maitre.gain.value, ctx.currentTime); this.maitre.gain.linearRampToValueAtTime(0, ctx.currentTime + (vite ? .05 : 1.2)); } catch (e) {}
+    setTimeout(() => ctx.close().catch(() => {}), vite ? 100 : 1400);
+  },
+};
+document.addEventListener('visibilitychange', () => { const c = musique.ctx; if (c) document.hidden ? c.suspend() : c.resume(); });
+
 /* ---------- Mode zen ---------- */
-let zenId = null;
+let zenId = null, sonZen = lire('jardin-zen-son', true);
+function majSon() { $('#zen-son').textContent = sonZen ? '♪' : '♪̸'; $('#zen-son').setAttribute('aria-label', sonZen ? 'Couper la musique' : 'Remettre la musique'); $('#zen-son').style.textDecoration = sonZen ? 'none' : 'line-through'; }
+function reveil() { const c = $('#zen-ctl'); c.classList.add('reveil'); clearTimeout(reveil.t); reveil.t = setTimeout(() => c.classList.remove('reveil'), 2500); }
 function zen(on) {
   on = on ?? !$('.app').classList.contains('zen');
   $('.app').classList.toggle('zen', on);
-  $('#zen-sortie').hidden = !on;
+  $('#zen-ctl').hidden = !on;
   clearInterval(zenId); zenId = null;
   if (on) {
     $$('.panneau.ouvert').forEach(p => panneau(p.id, false)); menu(false);
     if (!jardinEcran.vent) { jardinEcran.vent = true; jardinEcran.lancer(); presser('b-vent', true); }
     if (!jardinEcran.plantes.length) jardin();
     zenId = setInterval(() => { if (!document.hidden) planter(choix(filtre()), null, null, 0); }, 4200);
-  } else ecrire('<span class="c"># fin du mode zen</span>', true);
+    if (sonZen) musique.demarrer();
+    majSon(); reveil();
+  } else { musique.arreter(); ecrire('<span class="c"># fin du mode zen</span>', true); }
 }
-$('#zen-sortie').onclick = () => zen(false);
+$('#zen-sortie').onclick = e => { e.stopPropagation(); zen(false); };
+$('#zen-son').onclick = e => {
+  e.stopPropagation(); sonZen = !sonZen; garder('jardin-zen-son', sonZen); majSon(); reveil();
+  if (sonZen) musique.demarrer(); else musique.arreter();
+};
+$('#scene').addEventListener('pointerdown', () => { if ($('.app').classList.contains('zen')) reveil(); });
 
-/* ---------- Accueil ---------- */
+/* ---------- Accueil (3 étapes) ---------- */
 const accueilEcran = new Ecran($('#a-img'), {fs: w => w < 320 ? 5 : 6, duree: 2400, dims: e => [e.cols, e.rows]});
+let aPage = 0;
+function accueilPage(p) {
+  aPage = p;
+  $$('.a-page').forEach((s, i) => s.hidden = i !== p);
+  $$('.points i').forEach((d, i) => d.classList.toggle('on', i === p));
+  $('#a-suiv').textContent = p === 2 ? 'commencer()' : 'suivant →';
+  $('#a-passer').hidden = p === 2;
+}
 function accueil() {
   const f = fleurDuJour();
   $('#a-jour').innerHTML = '☼ fleur du jour : <span class="s">' + esc(f.nom) + '</span> · ' + esc(f.pays);
   $('#a-regions').innerHTML = REGIONS.map(r => '<span>' + esc(r) + ' <b>' + FLEURS.filter(x => x.region === r).length + '</b></span>').join('');
   const rec = lire('jardin-quiz-record', 0);
-  $('#a-stats').textContent = '# carnet ' + vus.size + '/' + FLEURS.length + ' · favoris ' + favoris.size + (rec ? ' · record du quiz ' + rec : '');
+  $('#a-vus').textContent = vus.size; $('#a-fav').textContent = favoris.size; $('#a-rec').textContent = rec;
+  $('#a-barre').style.width = Math.max(2, 100 * vus.size / FLEURS.length) + '%';
+  $('#a-carnet-txt').textContent = vus.size ? vus.size + ' fleurs découvertes sur ' + FLEURS.length + '. Il en reste ' + (FLEURS.length - vus.size) + ' !'
+    : 'Chaque fiche ouverte ajoute une fleur à votre carnet. Saurez-vous trouver les ' + FLEURS.length + ' ?';
+  accueilPage(0);
   panneau('accueil', true);
   garder('jardin-bienvenue', 1);
   accueilEcran.taille().then(() => { accueilEcran.vider(); accueilEcran.ajouter(f, 0, .5, 0, 200); });
 }
-$('#a-go').onclick = () => panneau('accueil', false);
+$('#a-suiv').onclick = () => aPage < 2 ? accueilPage(aPage + 1) : panneau('accueil', false);
+$('#a-passer').onclick = () => panneau('accueil', false);
+
 
 /* ---------- Menu ---------- */
 function menu(on) {
@@ -2086,7 +2180,7 @@ $('#c-go').onclick = () => {
 };
 
 /* ---------- Panneaux ---------- */
-function panneau(id, on) { $('#' + id).classList.toggle('ouvert', on); if (on) $('#' + id + ' .fermer').focus(); }
+function panneau(id, on) { if (id === 'fiche' && !on && window.speechSynthesis) speechSynthesis.cancel(); $('#' + id).classList.toggle('ouvert', on); if (on) $('#' + id + ' .fermer').focus(); }
 $$('.panneau').forEach(p => {
   p.addEventListener('click', e => { if (e.target === p || e.target.closest('.fermer')) panneau(p.id, false); });
 });
@@ -2146,10 +2240,22 @@ function ouvrir(f, v, plante) {
   const fav = favoris.has(f.id);
   $('#f-fav').setAttribute('aria-pressed', fav); $('#f-fav').textContent = fav ? '♥\uFE0E favori' : '♡ favori';
   $('#f-arracher').hidden = !ficheP;
+  const vois = melange(FLEURS.filter(x => x.region === f.region && x !== f)).sort((x, y) => vus.has(x.id) - vus.has(y.id)).slice(0, 4);
+  $('#f-voisines').innerHTML = vois.length ? '# aussi en ' + esc(f.region) + ' :<div>' + vois.map(x => `<button data-id="${esc(x.id)}">${esc(x.nom)}${vus.has(x.id) ? '<i>✓</i>' : ''}</button>`).join('') + '</div>' : '';
+  if (window.speechSynthesis) speechSynthesis.cancel();
   $('#f-planter').hidden = !!ficheP;
   panneau('fiche', true);
   ficheEcran.taille().then(() => { ficheEcran.vider(); ficheEcran.ajouter(f, ficheV, .5, 0, 150); });
 }
+$('#f-voisines').onclick = e => { const b = e.target.closest('[data-id]'); if (b) ouvrir(FLEURS.find(x => x.id === b.dataset.id)); };
+$('#f-ecouter').hidden = !window.speechSynthesis;
+$('#f-ecouter').onclick = () => {
+  const s = window.speechSynthesis; if (!s || !ficheF) return;
+  if (s.speaking) { s.cancel(); return; }
+  const u = new SpeechSynthesisUtterance(ficheF.nom + ', ' + ficheF.pays + '. ' + ficheF.fait);
+  u.lang = 'fr-FR'; const v = s.getVoices().find(x => /^fr/i.test(x.lang)); if (v) u.voice = v;
+  u.rate = 1; s.speak(u);
+};
 $('#f-autre').onclick = () => ouvrir(ficheF, (ficheV + 1) % ficheF.svg.length);
 $('#f-planter').onclick = () => { memo(); planter(ficheF, ficheV, null, 0); panneau('fiche', false); toast(esc(ficheF.nom) + ' plantée'); };
 $('#f-arracher').onclick = () => { if (!ficheP) return; memo(); jardinEcran.retirer(ficheP); panneau('fiche', false); ecrire('<span class="ok">[OK]</span> ' + esc(ficheF.nom) + ' arrachée <span class="c"># annuler() pour la remettre</span>'); };
@@ -2284,8 +2390,8 @@ const COMMANDES = {
      ['vent() pluie() automne()', 'la météo du jardin'], ['jour() nuit() ambiance()', 'l’ambiance'], ['tour()', 'tour du monde, une fleur après l’autre'],
      ['region("Asie")', 'Europe, Asie, Afrique, Amériques, Océanie, Tout'], ['fiche("sakura")', 'la fiche d’une fleur'], ['quiz()', 'devinez le pays'],
      ['creer(couleur="bleu", petales=7)', 'inventez une fleur'], ['herbier()', 'toutes les fleurs, avec recherche'], ['photo()', 'une image du jardin'],
-     ['carnet()', 'vos découvertes, région par région'], ['zen()', 'plein écran, le jardin pousse tout seul'], ['accueil()', 'l’écran de bienvenue'],
-     ['nouveau()', 'repartir de zéro'], ['vider() effacer()', 'vide le jardin / la console']]
+     ['carnet()', 'vos découvertes, région par région'], ['zen()', 'plein écran, musique douce, le jardin pousse tout seul'], ['accueil()', 'l’écran de bienvenue'],
+     ['vider() effacer()', 'vide le jardin / la console']]
       .forEach(([c, d]) => ecrire('  <span class="f">' + esc(c).replace(/(&quot;[^&]*&quot;)/g, '<span class="s">$1</span>') + '</span>  <span class="c"># ' + esc(d) + '</span>', true));
     ecrire('<span class="c"># astuce : touchez le sol pour semer, touchez une fleur deux fois pour sa fiche</span>', true);
   },
