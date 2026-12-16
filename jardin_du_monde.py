@@ -40,7 +40,7 @@ import sys
 import webbrowser
 import zlib
 
-VERSION = "3.0"
+VERSION = "4.0"
 
 # ---------------------------------------------------------------------------
 # Petits outils
@@ -278,17 +278,17 @@ def f_tulipe(rng):
     return dict(tige=s, tete=t, x=x, y=y)
 
 
-def f_rose_damas(rng):
+def f_rose_damas(rng, h0=335, l0=0):
     x, y = 100 + rng.uniform(-10, 10), 88
     s = tige(rng, x, y, sorte="ronde", nb=3, largeur=4.5, vert="#356f3a")
-    h = 335 + rng.uniform(-8, 8)
+    h = h0 + rng.uniform(-8, 8)
     t = '<g transform="scale(1 .86)">'
     tours = 6
     for k in range(tours):
         frac = k / (tours - 1)
         nb = 5 + (k % 2)
         t += anneau(rng, nb, 44 - 30 * frac, 22 - 9 * frac, "rond",
-                    hsl(h, 70 + 10 * frac, 82 - 32 * frac), rng.uniform(0, 72), jit=8,
+                    hsl(h, 70 + 10 * frac, 82 - 32 * frac + l0), rng.uniform(0, 72), jit=8,
                     trait=hsl(h, 60, 62 - 20 * frac))
     t += f'<path d="M0,0m-4,0a4,4 0 1,1 8,0a6,6 0 1,1 -12,0a8,8 0 1,1 16,0" fill="none" stroke="{hsl(h,70,38)}" stroke-width="1.4"/>'
     t += "</g>"
@@ -323,10 +323,10 @@ def f_protea(rng):
     return dict(tige=s, tete=t, x=x, y=y)
 
 
-def f_hibiscus(rng):
+def f_hibiscus(rng, couleurs=None):
     x, y = 100 + rng.uniform(-10, 10), 92
     s = tige(rng, x, y, sorte="large", nb=2, largeur=4.5, vert="#2f7a3a")
-    h, sa, l = rng.choice([(355, 85, 50), (340, 80, 58), (20, 95, 58), (48, 95, 55)])
+    h, sa, l = rng.choice(couleurs or [(355, 85, 50), (340, 80, 58), (20, 95, 58), (48, 95, 55)])
     t = anneau(rng, 5, 56, 30, "ondule", lambda r: teinte(r, h, sa, l, 4, 3), rng.uniform(0, 72),
                onde=.12, jit=5, trait=hsl(h, sa, l - 12))
     t += anneau(rng, 5, 18, 9, "rond", hsl(h - 5, 80, 30), 0)
@@ -618,6 +618,128 @@ def f_tiare(rng):
     return dict(tige=s, tete=t, x=x, y=y)
 
 
+def f_chardon(rng):
+    x, y = 100 + rng.uniform(-8, 8), 96
+    s = tige(rng, x, y + 16, sorte="lance", nb=3, largeur=4.5, vert="#5f7f5a", clair="#a9bfa3")
+    h = 285 + rng.uniform(-10, 10)
+    t = ""
+    for i in range(46):
+        a = math.radians(-165 + 150 * i / 45 + rng.uniform(-3, 3))
+        L = rng.uniform(20, 30)
+        t += (f'<path d="M0,2L{n(L*math.cos(a))},{n(2 + L*math.sin(a))}" stroke="{teinte(rng, h, 55, 58, 6, 8)}" '
+              f'stroke-width="1.6" stroke-linecap="round"/>')
+    t += f'<ellipse cx="0" cy="16" rx="17" ry="15" fill="#4f7a4a"/>'
+    for i in range(16):
+        a = 360 * i / 16
+        t += f'<g transform="translate(0,16) rotate({n(a)})"><path d="{petale(26, 3, "pointu")}" fill="#6f9a5f"/></g>'
+    for i in range(5):
+        t += f'<path d="M{n(-14+i*7)},4L{n(-10+i*5)},28" stroke="#86ad74" stroke-width="1"/>'
+    return dict(tige=s, tete=t, x=x, y=y)
+
+
+def f_anemone(rng):
+    x, y = 100 + rng.uniform(-12, 12), 96
+    s = tige(rng, x, y, sorte="etroite", nb=0, largeur=3, vert="#4d7f3c")
+    for a in (-60, -20, 20, 60):
+        s += feuille(x + (258 - y) * .02, y + 78, a + rng.uniform(-8, 8), "etroite", "#4d7f3c", "#8cbf74", .6)
+    h, sa, l = rng.choice([(358, 85, 48), (358, 85, 48), (280, 55, 50), (330, 70, 62)])
+    rot = rng.uniform(0, 60)
+    t = '<g transform="scale(1 .92)">'
+    t += anneau(rng, 6, 44, 22, "rond", lambda r: teinte(r, h, sa, l, 3, 4), rot, jit=6, trait=hsl(h, sa, l - 12))
+    t += anneau(rng, 6, 14, 9, "rond", "hsl(0 0% 96%)", rot, jit=4)
+    t += '<circle r="10" fill="#141018"/>'
+    t += etamines(rng, 28, 16, "#2a2030", "#18121c", 1.6, .9)
+    t += "</g>"
+    return dict(tige=s, tete=t, x=x, y=y)
+
+
+def f_mugunghwa(rng):
+    x, y = 100 + rng.uniform(-10, 10), 94
+    s = tige(rng, x, y, sorte="ronde", nb=3, largeur=4, vert="#3f7a3e")
+    h, sa, l = rng.choice([(300, 45, 82), (330, 60, 85), (50, 30, 96), (270, 40, 80)])
+    t = anneau(rng, 5, 48, 26, "ondule", lambda r: teinte(r, h, sa, l, 4, 3), rng.uniform(0, 72),
+               onde=.1, jit=5, trait=hsl(h, sa - 10, l - 12))
+    t += anneau(rng, 5, 17, 9, "pointu", "hsl(345 75% 38%)", 0)
+    t += '<path d="M0,0L6,-20" stroke="hsl(50 40% 92%)" stroke-width="3"/>'
+    for i in range(8):
+        t += f'<circle cx="{n(2 + i*0.6 + rng.uniform(-3,3))}" cy="{n(-8 - i*1.6)}" r="1.6" fill="hsl(48 90% 60%)"/>'
+    return dict(tige=s, tete=t, x=x, y=y)
+
+
+def f_baobab(rng):
+    x, y = 100 + rng.uniform(-6, 6), 100
+    s = tige(rng, x, y + 10, sorte="large", nb=0, largeur=9, vert="#7a5c44", clair="#a8855f")
+    for a in (-70, -35, 35, 70):
+        s += feuille(x, y + 34, a + rng.uniform(-6, 6), "lance", "#4f7f3f", "#8fbf76", .8)
+    t = ""
+    for k, a in enumerate((-150, -110, -70, -30, 10)):
+        aa = a + rng.uniform(-6, 6) + 90
+        t += (f'<g transform="rotate({n(aa)})"><path d="{petale(44, 17, "ondule", .12, 8)}" fill="hsl(45 40% 95%)" '
+              f'stroke="hsl(40 25% 80%)" stroke-width=".8"/></g>')
+    for i in range(90):
+        a = rng.uniform(0, 2 * math.pi)
+        r = rng.uniform(6, 24)
+        ex, ey = r * math.cos(a), 6 + r * math.sin(a) * .8
+        t += f'<path d="M0,6L{n(ex)},{n(ey)}" stroke="hsl(45 30% 90%)" stroke-width=".8"/><circle cx="{n(ex)}" cy="{n(ey)}" r="1.2" fill="hsl(40 50% 75%)"/>'
+    t += '<circle cx="0" cy="6" r="5" fill="hsl(330 40% 70%)"/>'
+    return dict(tige=s, tete=t, x=x, y=y)
+
+
+def trompette(L, couleur, gorge):
+    return (f'<path d="{petale(L, L*.34, "ondule", .35, 10)}" fill="{couleur}"/>'
+            f'<path d="M0,0L0,{n(-L*.7)}" stroke="{gorge}" stroke-width="1.4"/>')
+
+
+def f_ipe(rng):
+    brun = "#6b5240"
+    p0, p1, p2 = (100, 258), (88 + rng.uniform(-10, 10), 160), (100 + rng.uniform(-10, 10), 84)
+    s = (f'<path d="M{n(p0[0])},{n(p0[1])}Q{n(p1[0])},{n(p1[1])} {n(p2[0])},{n(p2[1])}" stroke="{brun}" '
+         f'stroke-width="6" fill="none" stroke-linecap="round"/>')
+    t = ""
+    for cx, cy, sc in ((p2[0], p2[1], 1), (p2[0] - 34, p2[1] + 40, .7), (p2[0] + 32, p2[1] + 30, .75)):
+        if sc < 1:
+            s += f'<path d="M{n((p2[0]+cx)/2)},{n(cy+24)}L{n(cx)},{n(cy)}" stroke="{brun}" stroke-width="3"/>'
+        t += f'<g transform="translate({n(cx)},{n(cy)}) scale({sc})">'
+        for i in range(9):
+            a = -170 + 160 * i / 8 + rng.uniform(-8, 8)
+            t += f'<g transform="rotate({n(a + 90)})">{trompette(rng.uniform(26, 34), teinte(rng, 50, 100, 55, 4, 5), "hsl(25 90% 45%)")}</g>'
+        t += '<circle r="4" fill="hsl(40 60% 40%)"/></g>'
+    return dict(tige=s, tete=t, x=0, y=0)
+
+
+def f_cantuta(rng):
+    vert, brun = "#4f7a3c", "#6b5a40"
+    p0, p1, p2 = (70, 258), (60 + rng.uniform(-8, 8), 70), (150 + rng.uniform(-8, 8), 92)
+    s = (f'<path d="M{n(p0[0])},{n(p0[1])}Q{n(p1[0])},{n(p1[1])} {n(p2[0])},{n(p2[1])}" stroke="{brun}" '
+         f'stroke-width="4" fill="none"/>')
+    t = ""
+    for i in range(7):
+        tt = .42 + .58 * i / 6
+        x, y, ang = point_quad(p0, p1, p2, tt)
+        s += feuille(x, y, ang + 90 + (55 if i % 2 else -55), "ronde", vert, "#9cc98a", .5)
+        L = rng.uniform(34, 44)
+        dx = rng.uniform(-4, 4)
+        t += f'<path d="M{n(x)},{n(y)}L{n(x+dx)},{n(y+8)}" stroke="{vert}" stroke-width="1.4"/>'
+        t += (f'<g transform="translate({n(x+dx)},{n(y+8)}) rotate(180)">'
+              f'<path d="{petale(L, 6, "rond")}" fill="{teinte(rng, 345, 80, 45, 5, 5)}"/>'
+              f'<path d="{petale(L*.45, 4.5, "rond")}" fill="hsl(48 95% 58%)"/>'
+              f'<g transform="translate(0,{n(-L)})">'
+              f'<path d="{petale(9, 7, "rond")}" transform="rotate(150)" fill="{teinte(rng, 345, 80, 50, 4, 4)}"/>'
+              f'<path d="{petale(9, 7, "rond")}" transform="rotate(210)" fill="{teinte(rng, 345, 80, 50, 4, 4)}"/>'
+              f'<path d="{petale(9, 7, "rond")}" transform="rotate(180)" fill="{teinte(rng, 345, 80, 54, 4, 4)}"/></g></g>')
+    return dict(tige=s, tete=t, x=0, y=0)
+
+
+def f_rose_mgouna(rng):
+    d = f_rose_damas(rng, h0=345, l0=8)
+    return d
+
+
+def f_hibiscus_jaune(rng):
+    return f_hibiscus(rng, couleurs=[(50, 100, 56), (46, 100, 54)])
+
+
+
 # ---------------------------------------------------------------------------
 # Le catalogue : une fleur par pays, cinq régions du monde
 # ---------------------------------------------------------------------------
@@ -694,6 +816,31 @@ CATALOGUE = [
     dict(id="tiare", nom="Tiaré", latin="Gardenia taitensis", pays="Polynésie française", region="Océanie",
          fait="Symbole de Tahiti, on la porte à l’oreille ; elle parfume aussi le monoï.",
          dessin=f_tiare),
+    # Nouvelles venues
+    dict(id="chardon", nom="Chardon", latin="Onopordum acanthium", pays="Écosse", region="Europe",
+         fait="Selon la légende, un Viking marcha pieds nus sur un chardon : son cri réveilla les Écossais, sauvés de l’attaque.",
+         dessin=f_chardon),
+    dict(id="anemone", nom="Anémone couronnée", latin="Anemone coronaria", pays="Israël", region="Asie",
+         fait="Élue fleur nationale d’Israël en 2013, elle couvre de rouge les collines du Néguev à la fin de l’hiver.",
+         dessin=f_anemone),
+    dict(id="mugunghwa", nom="Mugunghwa", latin="Hibiscus syriacus", pays="Corée du Sud", region="Asie",
+         fait="Son nom veut dire « fleur éternelle » : chaque fleur ne vit qu’un jour, mais l’arbuste fleurit tout l’été.",
+         dessin=f_mugunghwa),
+    dict(id="baobab", nom="Fleur de baobab", latin="Adansonia grandidieri", pays="Madagascar", region="Afrique",
+         fait="Ses grandes fleurs blanches s’ouvrent au crépuscule et ne durent qu’une seule nuit.",
+         dessin=f_baobab),
+    dict(id="rose-mgouna", nom="Rose de M’Gouna", latin="Rosa × damascena", pays="Maroc", region="Afrique",
+         fait="Chaque mois de mai, Kelaât M’Gouna fête la récolte des roses dans la « vallée des roses ».",
+         dessin=f_rose_mgouna),
+    dict(id="ipe", nom="Ipê jaune", latin="Handroanthus albus", pays="Brésil", region="Amériques",
+         fait="Fleur nationale du Brésil depuis 1961 : l’arbre perd ses feuilles puis se couvre entièrement d’or.",
+         dessin=f_ipe),
+    dict(id="cantuta", nom="Cantuta", latin="Cantua buxifolia", pays="Pérou", region="Amériques",
+         fait="Fleur sacrée des Incas, emblème du Pérou et de la Bolivie ; ses clochettes nourrissent les colibris.",
+         dessin=f_cantuta),
+    dict(id="maohauhele", nom="Ma’o hau hele", latin="Hibiscus brackenridgei", pays="Hawaï", region="Océanie",
+         fait="Hibiscus jaune, fleur officielle de l’État d’Hawaï, aujourd’hui menacé d’extinction dans la nature.",
+         dessin=f_hibiscus_jaune),
 ]
 
 REGIONS = ["Europe", "Asie", "Afrique", "Amériques", "Océanie"]
@@ -758,7 +905,7 @@ PAGE = r"""<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Jardin du monde</title>
-<meta name="claude:search" content="Un jardin de 22 fleurs de 22 pays présenté comme un terminal Python : on tape ou on clique des commandes comme planter(), vent() ou fiche(&quot;sakura&quot;) et chaque fleur se construit caractère par caractère en art ASCII coloré sur l’écran noir. Herbier affiché comme une sortie de console, fiches de chaque fleur, filtres par région. Ressemble à une console REPL Python ou à un terminal de développeur.">
+<meta name="claude:search" content="Un jardin de fleurs de 30 pays présenté comme un terminal Python : on tape ou on clique des commandes comme planter(), pluie(), quiz() ou fiche(&quot;sakura&quot;) et chaque fleur se construit caractère par caractère en art ASCII coloré sur l’écran noir. Menu discret avec ambiance jour et nuit, pluie, automne, quiz des pays, création de fleur, bouquet, sauvegarde et photo. Ressemble à une console REPL Python ou à un terminal de développeur.">
 <meta name="theme-color" content="#0d1117">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -775,49 +922,73 @@ PAGE = r"""<!DOCTYPE html>
 html,body{margin:0;background:var(--bg)}
 body{color:var(--ink);font:15px/1.6 "JetBrains Mono",ui-monospace,Menlo,Consolas,"Courier New",monospace;overflow-x:clip;
  padding:max(12px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
-button,input{font:inherit;color:inherit}
+button,input,select{font:inherit;color:inherit}
 .wrap{max-width:1240px;margin:0 auto}
 .k{color:var(--rose)}.f{color:var(--bleu)}.s{color:var(--jaune)}.c{color:var(--gris)}.v{color:var(--violet)}.o{color:var(--orange)}.ok{color:var(--vert)}
 .term{background:var(--noir);border:1px solid var(--ligne);border-radius:12px;overflow:hidden;box-shadow:0 20px 60px #0008}
-.titre{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#161b22;border-bottom:1px solid var(--ligne);color:var(--gris);font-size:13px}
+.titre{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 14px;background:#161b22;border-bottom:1px solid var(--ligne);color:var(--gris);font-size:13px;min-height:44px}
 .titre i{width:12px;height:12px;border-radius:50%;background:#ff5f57;flex:none}.titre i+i{background:#febc2e}.titre i+i+i{background:#28c840}
 .titre span{margin-left:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.titre .btn-t{margin-left:auto;min-height:34px;min-width:44px;padding:0 10px;border:1px solid var(--ligne);background:none;border-radius:6px;color:var(--gris);cursor:pointer;flex:none}
+.titre .btn-t:hover{color:var(--ink);border-color:var(--gris)}
 .ecran{padding:14px clamp(12px,2.5vw,24px)}
 h1{font-size:clamp(26px,5vw,44px);line-height:1.05;margin:4px 0 6px;color:var(--vert);font-weight:800;letter-spacing:-.02em}
 h1::before{content:"$ ";color:var(--gris)}
-.banniere{margin:0;color:var(--gris);white-space:pre-wrap}
+.banniere{margin:0;color:var(--gris)}
 /* scène */
-#scene{position:relative;height:min(62vh,600px);min-height:400px;margin:12px 0;border:1px dashed var(--ligne);border-radius:8px;overflow:hidden;
- background:radial-gradient(ellipse at 50% 120%,#0f2a17 0,#010409 70%)}
+#scene{position:relative;height:min(58vh,600px);min-height:360px;margin:12px 0;border:1px dashed var(--ligne);border-radius:8px;overflow:hidden;
+ background:radial-gradient(ellipse at 50% 130%,#12331c 0,#071209 45%,#010409 80%);transition:background .8s}
+#scene.jour{background:linear-gradient(#0b2a4a 0,#123f5c 55%,#163a26 80%,#0f2a17 100%)}
 #ecran{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer;touch-action:manipulation}
 #bulle{position:absolute;z-index:600;background:#161b22;border:1px solid var(--vert);color:var(--ink);padding:6px 10px;border-radius:6px;
  pointer-events:none;transform:translate(-50%,-100%);white-space:nowrap;font-size:13px;transition:opacity .2s}
 #vide{position:absolute;left:0;right:0;top:40%;text-align:center;color:var(--gris);padding:0 12px}
 /* console */
-#console{height:9.6em;overflow-y:auto;margin:0;padding:8px 10px;background:#0a0d12;border:1px solid var(--ligne);border-radius:8px;white-space:pre-wrap;font-size:14px}
+#console{height:8em;overflow-y:auto;margin:0;padding:8px 10px;background:#0a0d12;border:1px solid var(--ligne);border-radius:8px;white-space:pre-wrap;font-size:14px}
 #console div{min-height:1.6em}
-form{display:flex;align-items:center;gap:8px;margin-top:8px;border:1px solid var(--ligne);border-radius:8px;padding:0 10px;background:#0a0d12}
-form:focus-within{border-color:var(--vert)}
-form label{color:var(--vert);font-weight:800;flex:none}
+form#invite{display:flex;align-items:center;gap:8px;margin-top:8px;border:1px solid var(--ligne);border-radius:8px;padding:0 10px;background:#0a0d12}
+form#invite:focus-within{border-color:var(--vert)}
+form#invite label{color:var(--vert);font-weight:800;flex:none}
 #cmd{flex:1;min-height:44px;background:none;border:0;outline:0;font-size:16px;color:var(--ink);caret-color:var(--vert)}
 #cmd::placeholder{color:#555e69}
-.curseur{display:inline-block;width:.6em;height:1.1em;background:var(--vert);vertical-align:-2px;animation:clign 1s steps(1) infinite}
-@keyframes clign{50%{opacity:0}}
 /* boutons-commandes */
 .cmds{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .cmds button{min-height:44px;padding:0 14px;border-radius:6px;border:1px solid var(--ligne);background:#161b22;color:var(--bleu);cursor:pointer}
 .cmds button:hover{border-color:var(--bleu)}
 .cmds button.go{background:var(--vert);border-color:var(--vert);color:#04140a;font-weight:800}
+.cmds button.fant{background:none;color:var(--gris);margin-left:auto}
 .cmds button[aria-pressed=true]{border-color:var(--vert);box-shadow:inset 0 0 0 1px var(--vert)}
 .cmds button[aria-pressed=true]::after{content:" ●";color:var(--vert)}
-.cmds button:focus-visible,.carte:focus-visible,#fiche button:focus-visible{outline:2px solid var(--jaune);outline-offset:2px}
-#regions button{color:var(--jaune)}
-#regions .lbl{align-self:center;color:var(--gris)}
-/* herbier */
-section.term{margin-top:16px}
-.cmdline{margin:0 0 12px}
-.cmdline::before{content:">>> ";color:var(--vert);font-weight:800}
-#grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--jaune);outline-offset:2px}
+.reg button{color:var(--jaune)}
+/* menu */
+#voile{position:fixed;inset:0;background:#000a;z-index:900;opacity:0;pointer-events:none;transition:opacity .25s}
+#voile.ouvert{opacity:1;pointer-events:auto}
+#menu{position:fixed;top:0;right:0;bottom:0;width:min(400px,94vw);z-index:950;background:var(--noir);border-left:1px solid var(--ligne);
+ transform:translateX(105%);transition:transform .25s ease;overflow-y:auto;overscroll-behavior:contain;
+ padding:0 0 max(16px,env(safe-area-inset-bottom,0px))}
+#menu.ouvert{transform:none}
+#menu .corps{padding:6px 16px 16px}
+#menu h4{margin:18px 0 0;color:var(--gris);font-weight:400;font-size:14px}
+#menu .cmds{margin-top:8px}
+#menu .cmds button{min-height:42px;padding:0 12px}
+.creer{display:grid;gap:10px;margin-top:8px;padding:12px;border:1px dashed var(--ligne);border-radius:8px}
+.creer label{display:grid;gap:4px;font-size:13px;color:var(--gris)}
+.creer select,.creer input[type=text]{min-height:44px;font-size:16px;background:#0a0d12;border:1px solid var(--ligne);border-radius:6px;padding:0 10px;color:var(--ink)}
+.creer input[type=range]{accent-color:var(--vert);min-height:32px}
+.creer .pastilles{display:flex;flex-wrap:wrap;gap:6px}
+.creer .pastilles button{width:36px;height:36px;border-radius:50%;border:2px solid var(--ligne);cursor:pointer;padding:0}
+.creer .pastilles button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 2px var(--vert)}
+/* panneaux plein écran */
+.panneau{position:fixed;inset:0;z-index:1000;display:none;place-items:center;background:#000c;padding:14px}
+.panneau.ouvert{display:grid}
+.panneau>.term{max-width:780px;width:100%;max-height:calc(100% - 10px);overflow:auto}
+.panneau .corps{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:18px;padding:16px}
+.toile{display:block;width:100%;aspect-ratio:200/260;border:1px dashed var(--ligne);border-radius:8px;background:#010409;align-self:start}
+#f-sortie,#q-sortie{margin:0;white-space:pre-wrap;font-size:14px}
+#herbier>.term{max-width:1240px;height:calc(100% - 10px)}
+#herbier .ecran{padding-top:10px}
+#grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:10px}
 .region-titre{grid-column:1/-1;margin:14px 0 2px;color:var(--gris);font-weight:400;font-size:15px}
 .region-titre:first-child{margin-top:0}
 .carte{display:flex;flex-direction:column;text-align:left;border:1px solid var(--ligne);background:#0d1117;border-radius:8px;padding:8px 10px 10px;cursor:pointer}
@@ -825,69 +996,97 @@ section.term{margin-top:16px}
 .carte canvas{display:block;width:100%;aspect-ratio:200/260;border-bottom:1px dashed var(--ligne);margin-bottom:8px}
 .carte b{color:var(--vert);font-size:15px}
 .carte span{font-size:13px}
-/* fiche */
-#fiche{position:fixed;inset:0;z-index:1000;display:none;place-items:center;background:#000b;padding:14px}
-#fiche.ouvert{display:grid}
-#fiche .term{max-width:780px;width:100%;max-height:calc(100% - 10px);overflow:auto}
-#fiche .corps{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:18px;padding:16px}
-#f-img{display:block;width:100%;aspect-ratio:200/260;border:1px dashed var(--ligne);border-radius:8px;background:#010409;align-self:start}
-#f-sortie{margin:0;white-space:pre-wrap;font-size:14px}
-#fiche .cmds{margin-top:14px}
-#fermer{margin-left:auto;min-width:44px;min-height:32px;border:1px solid var(--ligne);background:none;border-radius:6px;cursor:pointer;color:var(--gris)}
-@media(max-width:600px){#fiche .corps{grid-template-columns:1fr}#f-img{max-width:240px;width:100%;justify-self:center}body{font-size:14px}}
-footer{color:var(--gris);font-size:14px;padding:18px 4px 6px}
-footer p{margin:0 0 6px}
-#etat{color:var(--vert)}
-@media (prefers-reduced-motion:reduce){.curseur{animation:none!important}}
+.choix{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.choix button{min-height:48px;border-radius:6px;border:1px solid var(--ligne);background:#161b22;color:var(--jaune);cursor:pointer;padding:4px 8px}
+.choix button.bon{border-color:var(--vert);color:var(--vert)}
+.choix button.faux{border-color:var(--rose);color:var(--rose);text-decoration:line-through}
+.choix button:disabled{cursor:default}
+@media(max-width:600px){.panneau .corps{grid-template-columns:1fr}.panneau .toile{max-width:240px;justify-self:center}body{font-size:14px}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <main class="term">
- <div class="titre"><i></i><i></i><i></i><span>python3 jardin_du_monde.py</span></div>
+ <div class="titre"><i></i><i></i><i></i><span>python3 jardin_du_monde.py</span><button class="btn-t" data-c="menu()" aria-label="Ouvrir le menu" aria-controls="menu">≡ menu</button></div>
  <div class="ecran">
   <h1>jardin du monde</h1>
-  <p class="banniere">Python 3 · __NB__ fleurs · __NB__ pays · 5 régions
-<span class="c"># Tapez une commande ou touchez un bouton. Essayez </span><span class="f">aide</span>()</p>
+  <p class="banniere">__NB__ fleurs · __NBPAYS__ pays · <span class="c"># tapez</span> <span class="f">aide</span>() <span class="c">ou ouvrez le menu</span></p>
   <div id="scene">
    <canvas id="ecran" role="img" aria-label="Le jardin, dessiné en caractères ASCII"></canvas>
    <div id="vide" hidden><span class="c"># le jardin est vide :</span> <span class="f">planter</span>()</div>
    <div id="bulle" style="opacity:0"></div>
   </div>
   <div id="console" aria-live="polite"></div>
-  <form id="invite" autocomplete="off"><label for="cmd">&gt;&gt;&gt;</label><input id="cmd" type="text" enterkeyhint="go" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder='planter()  ·  fiche("sakura")  ·  aide()'></form>
+  <form id="invite" autocomplete="off"><label for="cmd">&gt;&gt;&gt;</label><input id="cmd" type="text" enterkeyhint="go" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder='planter()  ·  quiz()  ·  aide()'></form>
   <div class="cmds">
    <button class="go" data-c="planter()">planter()</button>
    <button data-c="hasard()">hasard()</button>
-   <button id="b-vent" data-c="vent()" aria-pressed="false">vent()</button>
-   <button id="b-tour" data-c="tour()" aria-pressed="false">tour()</button>
-   <button data-c="vider()">vider()</button>
-   <button data-c="aide()">aide()</button>
+   <button class="b-vent" data-c="vent()" aria-pressed="false">vent()</button>
+   <button class="fant" data-c="menu()">menu()</button>
   </div>
-  <div class="cmds" id="regions"></div>
  </div>
 </main>
-
-<section class="term" aria-labelledby="h-herbier">
- <div class="titre"><i></i><i></i><i></i><span id="h-herbier">herbier.py</span></div>
- <div class="ecran">
-  <p class="cmdline"><span class="k">for</span> fleur <span class="k">in</span> <span class="f">herbier</span>(): <span class="f">print</span>(fleur)</p>
-  <div id="grille"></div>
- </div>
-</section>
-
-<footer>
- <p><span class="c"># Ordinateur :</span> <span class="f">python3</span> jardin_du_monde.py <span class="o">--ouvrir</span>, puis jardin/index.html marche sans connexion.</p>
- <p><span class="c"># iPhone :</span> Safari, Partager, « Sur l’écran d’accueil ». L’icône s’ouvre ensuite même en mode avion.</p>
- <p><span class="c"># Nouvelles fleurs :</span> <span class="f">python3</span> jardin_du_monde.py <span class="o">--graine</span> <span class="v">2027</span> <span class="o">--variantes</span> <span class="v">8</span></p>
- <p id="etat"></p>
-</footer>
 </div>
 
-<div id="fiche" role="dialog" aria-modal="true" aria-labelledby="f-titre"><div class="term">
- <div class="titre"><i></i><i></i><i></i><span id="f-titre"></span><button id="fermer" aria-label="Fermer">esc</button></div>
+<div id="voile"></div>
+<aside id="menu" aria-label="Menu" aria-hidden="true">
+ <div class="titre"><i></i><i></i><i></i><span>menu.py</span><button class="btn-t" id="fermer-menu" aria-label="Fermer le menu">esc</button></div>
  <div class="corps">
-  <canvas id="f-img" role="img" aria-label="La fleur en art ASCII"></canvas>
+  <h4># jardin</h4>
+  <div class="cmds">
+   <button class="go" data-c="planter()">planter()</button>
+   <button data-c="hasard()">hasard()</button>
+   <button data-c="bouquet()">bouquet()</button>
+   <button class="b-tour" data-c="tour()" aria-pressed="false">tour()</button>
+   <button data-c="vider()">vider()</button>
+  </div>
+  <h4># ambiance</h4>
+  <div class="cmds">
+   <button class="b-jour" data-c="jour()" aria-pressed="false">jour()</button>
+   <button class="b-nuit" data-c="nuit()" aria-pressed="false">nuit()</button>
+   <button class="b-vent" data-c="vent()" aria-pressed="false">vent()</button>
+   <button class="b-pluie" data-c="pluie()" aria-pressed="false">pluie()</button>
+   <button class="b-automne" data-c="automne()" aria-pressed="false">automne()</button>
+  </div>
+  <h4># régions</h4>
+  <div class="cmds reg" id="regions"></div>
+  <h4># jeux</h4>
+  <div class="cmds"><button data-c="quiz()">quiz()</button><span class="c" id="m-record" style="align-self:center"></span></div>
+  <h4># créer une fleur</h4>
+  <div class="creer">
+   <label>couleur<span class="pastilles" id="c-couleurs"></span></label>
+   <label for="c-petales">pétales = <span class="o" id="c-nb">7</span><input type="range" id="c-petales" min="3" max="16" value="7"></label>
+   <label for="c-forme">forme<select id="c-forme"><option value="rond">rond</option><option value="pointu">pointu</option><option value="encoche">encoche</option><option value="fin">fin</option></select></label>
+   <label for="c-nom">nom<input type="text" id="c-nom" maxlength="24" placeholder="Ma fleur"></label>
+   <div class="cmds" style="margin-top:0"><button class="go" id="c-go">creer()</button></div>
+  </div>
+  <h4># mon jardin</h4>
+  <div class="cmds">
+   <button data-c="sauver()">sauver()</button>
+   <button data-c="oublier()">oublier()</button>
+   <button data-c="photo()">photo()</button>
+  </div>
+  <h4># toutes les fleurs</h4>
+  <div class="cmds">
+   <button data-c="herbier()">herbier()</button>
+   <button data-c="liste()">liste()</button>
+   <button data-c="aide()">aide()</button>
+  </div>
+ </div>
+</aside>
+
+<div id="herbier" class="panneau" role="dialog" aria-modal="true" aria-label="Herbier"><div class="term">
+ <div class="titre"><i></i><i></i><i></i><span>herbier.py</span><button class="btn-t fermer" aria-label="Fermer">esc</button></div>
+ <div class="ecran">
+  <p style="margin:0 0 12px"><span class="ok">&gt;&gt;&gt;</span> <span class="k">for</span> fleur <span class="k">in</span> <span class="f">herbier</span>(): <span class="f">print</span>(fleur)</p>
+  <div id="grille"></div>
+ </div>
+</div></div>
+
+<div id="fiche" class="panneau" role="dialog" aria-modal="true" aria-labelledby="f-titre"><div class="term">
+ <div class="titre"><i></i><i></i><i></i><span id="f-titre"></span><button class="btn-t fermer" aria-label="Fermer">esc</button></div>
+ <div class="corps">
+  <canvas id="f-img" class="toile" role="img" aria-label="La fleur en art ASCII"></canvas>
   <div>
    <pre id="f-sortie"></pre>
    <div class="cmds">
@@ -898,39 +1097,93 @@ footer p{margin:0 0 6px}
  </div>
 </div></div>
 
+<div id="quiz" class="panneau" role="dialog" aria-modal="true" aria-label="Quiz"><div class="term">
+ <div class="titre"><i></i><i></i><i></i><span>quiz.py</span><button class="btn-t fermer" aria-label="Fermer">esc</button></div>
+ <div class="corps">
+  <canvas id="q-img" class="toile" role="img" aria-label="Fleur mystère en art ASCII"></canvas>
+  <div>
+   <pre id="q-sortie"></pre>
+   <div class="choix" id="q-choix"></div>
+   <div class="cmds"><button class="go" id="q-suivante">suivante()</button></div>
+  </div>
+ </div>
+</div></div>
+
 <script>
 {
 const FLEURS = __DONNEES__;
 const REGIONS = __REGIONS__;
 const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
 const bulle = $('#bulle'), vide = $('#vide'), con = $('#console'), cmd = $('#cmd');
 const CALME = matchMedia('(prefers-reduced-motion: reduce)').matches;
-let region = 'Tout', tourId = null, ficheF = null, ficheV = 0, histo = [], hi = 0;
-try { region = localStorage.getItem('jardin-region') || 'Tout'; } catch (e) {}
+const lire = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } };
+const garder = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
+
+let region = lire('jardin-region', 'Tout');
 if (region !== 'Tout' && !REGIONS.includes(region)) region = 'Tout';
+let tourId = null, pluieId = null, ficheF = null, ficheV = 0, histo = [], hi = 0;
+const h0 = new Date().getHours();
+let ambiance = lire('jardin-ambiance', h0 >= 7 && h0 < 20 ? 'jour' : 'nuit');
+const etat = {pluie: false, automne: false};
 
 const hasard = (a, b) => a + Math.random() * (b - a);
 const choix = t => t[Math.floor(Math.random() * t.length)];
+const melange = t => [...t].sort(() => Math.random() - .5);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const str = s => '<span class="s">"' + esc(s) + '"</span>';
+const norm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const tout = () => [...FLEURS, ...creations];
 const filtre = () => region === 'Tout' ? FLEURS : FLEURS.filter(f => f.region === region);
-const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const presser = (cls, on) => $$('.' + cls).forEach(b => b.setAttribute('aria-pressed', on));
+
+/* ---------- Créer sa fleur (SVG généré ici même) ---------- */
+const COULEURS = {rose: [340, 80, 76], rouge: [355, 82, 52], jaune: [48, 95, 56], orange: [25, 95, 58], bleu: [215, 80, 66],
+  violet: [278, 55, 64], blanc: [50, 30, 95], 'arc-en-ciel': null};
+const nb1 = x => Math.round(x * 10) / 10;
+function petaleJS(L, W, forme) {
+  if (forme === 'pointu') return `M0,0C${nb1(W)},${nb1(-L*.3)} ${nb1(W*.7)},${nb1(-L*.75)} 0,${nb1(-L)}C${nb1(-W*.7)},${nb1(-L*.75)} ${nb1(-W)},${nb1(-L*.3)} 0,0Z`;
+  if (forme === 'encoche') return `M0,0C${nb1(W)},${nb1(-L*.2)} ${nb1(W*1.05)},${nb1(-L*.85)} ${nb1(W*.35)},${nb1(-L*.98)}Q0,${nb1(-L*.84)} ${nb1(-W*.35)},${nb1(-L*.98)}C${nb1(-W*1.05)},${nb1(-L*.85)} ${nb1(-W)},${nb1(-L*.2)} 0,0Z`;
+  if (forme === 'fin') return `M0,0C${nb1(W*.6)},${nb1(-L*.1)} ${nb1(W)},${nb1(-L*.7)} ${nb1(W*.5)},${nb1(-L*.95)}Q0,${nb1(-L*1.04)} ${nb1(-W*.5)},${nb1(-L*.95)}C${nb1(-W)},${nb1(-L*.7)} ${nb1(-W*.6)},${nb1(-L*.1)} 0,0Z`;
+  return `M0,0C${nb1(W*.9)},${nb1(-L*.15)} ${nb1(W*1.05)},${nb1(-L*.8)} 0,${nb1(-L)}C${nb1(-W*1.05)},${nb1(-L*.8)} ${nb1(-W*.9)},${nb1(-L*.15)} 0,0Z`;
+}
+function alea(graine) { let a = graine >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function svgCreation(p) {
+  const r = alea(p.graine), u = (a, b) => a + r() * (b - a);
+  const hx = 100 + u(-8, 8), hy = 92, cx = 100 + u(-25, 25);
+  const coul = i => { const c = COULEURS[p.couleur]; if (!c) return `hsl(${(i * 360 / p.petales + p.graine) % 360} 85% 62%)`; return `hsl(${c[0] + u(-5, 5)} ${c[1]}% ${c[2] + u(-4, 4)}%)`; };
+  const c0 = COULEURS[p.couleur] || [0, 0, 0];
+  let s = `<path d="M100,258Q${nb1(cx)},175 ${nb1(hx)},${hy}" stroke="#3d8b40" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+  for (const [t, cote] of [[.3, 1], [.55, -1]]) {
+    const x = (1 - t) ** 2 * 100 + 2 * (1 - t) * t * cx + t * t * hx, y = (1 - t) ** 2 * 258 + 2 * (1 - t) * t * 175 + t * t * hy;
+    s += `<g transform="translate(${nb1(x)},${nb1(y)}) rotate(${cote * 52})"><path d="${petaleJS(44, 11, 'pointu')}" fill="#3d8b40"/><path d="M0,0L0,-36" stroke="#8cc97a" stroke-width="1.2"/></g>`;
+  }
+  const n = p.petales, L = 46, W = Math.min(24, 110 / n + 4), rot = u(0, 360 / n);
+  let t = '';
+  for (let i = 0; i < n; i++) t += `<g transform="rotate(${nb1(rot + 360 * i / n)})"><path d="${petaleJS(L * u(.93, 1.05), W, p.forme)}" fill="${coul(i)}"/></g>`;
+  for (let i = 0; i < n; i++) t += `<g transform="rotate(${nb1(rot + 180 / n + 360 * i / n)})"><path d="${petaleJS(L * .55, W * .6, p.forme)}" fill="${p.couleur === 'arc-en-ciel' ? coul(i + .5) : `hsl(${c0[0]} ${c0[1]}% ${Math.min(96, c0[2] + 10)}%)`}"/></g>`;
+  t += `<circle r="10" fill="hsl(45 95% 55%)"/>`;
+  for (let i = 0; i < 14; i++) { const a = i * 2.4, rr = 7 * Math.sqrt((i + .5) / 14); t += `<circle cx="${nb1(rr * Math.cos(a))}" cy="${nb1(rr * Math.sin(a))}" r="1.3" fill="hsl(30 80% 35%)"/>`; }
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 260" class="fleur"><g class="tige">${s}</g><g transform="translate(${nb1(hx)},${hy})"><g class="tete">${t}</g></g></svg>`;
+}
+function fleurCreee(p) {
+  return {id: p.id, nom: p.nom, latin: 'Flora inventa', pays: 'Mon jardin', region: 'Mes créations',
+    fait: `Créée avec creer(couleur="${p.couleur}", petales=${p.petales}, forme="${p.forme}").`, svg: [svgCreation(p)], p};
+}
+let creations = lire('jardin-creations', []).filter(p => p && p.id).map(fleurCreee);
 
 /* ---------- Conversion d'une fleur SVG en art ASCII ---------- */
 const RAMPE = " .'`^\",:;Il!i~+_-?][}{1)(|tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$";
 const BRUIT = "01<>/\\|#$%&*+=?@XYZ";
 const images = new Map(), asciis = new Map();
-
 function image(svg) {
   if (!images.has(svg)) images.set(svg, new Promise((ok, ko) => {
     const im = new Image();
-    im.onload = () => ok(im);
-    im.onerror = ko;
+    im.onload = () => ok(im); im.onerror = ko;
     im.src = URL.createObjectURL(new Blob([svg.replace('<svg ', '<svg width="400" height="520" ')], {type: 'image/svg+xml'}));
   }));
   return images.get(svg);
 }
-
 async function ascii(svg, cols, rows) {
   const cle = cols + 'x' + rows + svg;
   if (asciis.has(cle)) return asciis.get(cle);
@@ -958,12 +1211,12 @@ async function ascii(svg, cols, rows) {
   const v = (r, c) => (r < 0 || c < 0 || r >= rows || c >= cols) ? 0 : V[r * cols + c];
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
     const k = r * cols + c;
-    if (A[k] < 0.22) continue;
+    if (A[k] < 0.14) continue;
     const gx = v(r-1,c+1) + 2*v(r,c+1) + v(r+1,c+1) - v(r-1,c-1) - 2*v(r,c-1) - v(r+1,c-1);
     const gy = v(r+1,c-1) + 2*v(r+1,c) + v(r+1,c+1) - v(r-1,c-1) - 2*v(r-1,c) - v(r-1,c+1);
     const mag = Math.hypot(gx, gy);
     if (mag > 1.5 && A[k] < 0.85) {
-      const ang = ((Math.atan2(gy, gx) * 180 / Math.PI) + 90 + 180) % 180;
+      const ang = ((Math.atan2(gy, gx) * 180 / Math.PI) + 270) % 180;
       ch[k] = ang < 22.5 || ang >= 157.5 ? '-' : ang < 67.5 ? '\\' : ang < 112.5 ? '|' : '/';
     } else {
       ch[k] = RAMPE[1 + Math.round((0.12 + 0.88 * Lu[k]) * (RAMPE.length - 2))];
@@ -980,6 +1233,7 @@ async function ascii(svg, cols, rows) {
 class Ecran {
   constructor(cv, o) {
     this.cv = cv; this.o = o; this.plantes = []; this.vent = false; this.anim = 0; this.own = null;
+    this.avant = []; this.apres = [];
     this.ro = new ResizeObserver(() => this.taille()); this.ro.observe(cv);
   }
   taille() {
@@ -990,10 +1244,10 @@ class Ecran {
     this.ctx = this.cv.getContext('2d'); this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     this.fs = this.o.fs(this.w); this.cw = this.fs * 0.6; this.lh = this.fs * 1.12;
     this.cols = Math.floor(this.w / this.cw); this.rows = Math.floor(this.h / this.lh);
-    this.fond = this.o.fond ? this.o.fond(this.cols, this.rows) : [];
+    this.refondre();
     this.plantes.forEach(p => this.preparer(p, false));
-    this.lancer();
   }
+  refondre() { this.fond = this.o.fond && this.cols ? this.o.fond(this.cols, this.rows) : []; this.lancer(); }
   async preparer(p, neuf) {
     if (!this.cols) return;
     const [cols, rows] = this.o.dims(this, p);
@@ -1001,20 +1255,20 @@ class Ecran {
     p.g = g;
     p.c0 = Math.round(p.xf * this.cols - g.cols / 2);
     p.r0 = this.rows - g.rows - Math.round(p.yb * this.rows);
+    p.br = -1; let sc = 0, nc = 0;
+    for (let r = g.rows - 1; r >= 0 && p.br < 0; r--) for (let c = 0; c < g.cols; c++) if (g.ch[r * g.cols + c]) { p.br = r; sc += c; nc++; }
+    p.bc = nc ? Math.round(sc / nc) : g.cols >> 1;
     if (neuf || !p.ord || p.ord.length !== g.ch.length) {
-      const dur = this.o.duree;
+      const dur = this.o.duree * (p.vit || 1);
       p.ord = new Float32Array(g.ch.length);
-      for (let k = 0; k < p.ord.length; k++) {
-        const r = Math.floor(k / g.cols);
-        p.ord[k] = ((g.rows - 1 - r) / g.rows) * dur + Math.random() * dur * 0.18;
-      }
+      for (let k = 0; k < p.ord.length; k++) p.ord[k] = ((g.rows - 1 - Math.floor(k / g.cols)) / g.rows) * dur + Math.random() * dur * 0.18;
       if (neuf) p.t0 = performance.now() + p.delai;
     }
     this.lancer();
   }
-  ajouter(f, v, xf, prof, delai) {
-    if (this.plantes.length > 40) this.plantes.shift();
-    const p = {f, svg: f.svg[v], xf, prof, yb: prof * (this.o.haut || 0), delai: CALME ? -1e6 : delai, t0: Infinity, phase: Math.random() * 6};
+  ajouter(f, v, xf, prof, delai, vit) {
+    if (this.plantes.length > 40) this.plantes.splice(this.plantes.findIndex(q => q === this.plantes.reduce((a, b) => a.t0 < b.t0 ? a : b)), 1);
+    const p = {f, v, svg: f.svg[v] || f.svg[0], xf, prof, yb: prof * (this.o.haut || 0), delai: CALME ? -1e6 : delai, vit, t0: Infinity, phase: Math.random() * 6};
     this.plantes.push(p);
     this.plantes.sort((a, b) => b.prof - a.prof);
     this.preparer(p, true);
@@ -1027,7 +1281,9 @@ class Ecran {
     const {ctx, cols, rows, cw, lh} = this, N = cols * rows;
     const ch = new Array(N), co = new Array(N), own = new Int16Array(N).fill(-1);
     for (const e of this.fond) { ch[e[0]] = e[1]; co[e[0]] = e[2]; }
+    const poser = (c, r, s, col) => { if (c >= 0 && c < cols && r >= 0 && r < rows) { const K = r * cols + c; ch[K] = s; co[K] = col; } };
     let occupe = false;
+    for (const f of this.avant) occupe = f(now, poser, this) || occupe;
     this.plantes.forEach((p, i) => {
       const g = p.g; if (!g) { occupe = true; return; }
       const el = now - p.t0; if (el < 0) { occupe = true; return; }
@@ -1044,14 +1300,21 @@ class Ecran {
           own[K] = i;
         }
       }
+      // touffe d'herbe au pied : la fleur est bien plantée
+      if (this.o.touffe && p.br >= 0) {
+        const r = p.r0 + p.br + 1, c = p.c0 + p.bc, w = Math.max(2, Math.round(g.cols * .12));
+        for (let d = -w; d <= w; d++) poser(c + d, r - (Math.abs(d) < w / 2 ? 1 : 0), Math.abs(d) < 1 ? '|' : d < 0 ? (d % 2 ? '\\' : ',') : (d % 2 ? '/' : ','), Math.abs(d) < w / 2 ? '#3fae5a' : '#2c8a45');
+        for (let d = -w - 1; d <= w + 1; d++) poser(c + d, r, d % 3 ? '_' : '.', '#5a4630');
+      }
     });
+    for (const f of this.apres) occupe = f(now, poser, this) || occupe;
     ctx.clearRect(0, 0, this.w, this.h);
     ctx.font = `${this.fs}px "JetBrains Mono", ui-monospace, Menlo, monospace`;
     ctx.textBaseline = 'top';
     let last = '';
     for (let K = 0; K < N; K++) {
       if (!ch[K]) continue;
-      if (co[K] !== last) { ctx.fillStyle = last = co[K]; }
+      if (co[K] !== last) ctx.fillStyle = last = co[K];
       ctx.fillText(ch[K], (K % cols) * cw, Math.floor(K / cols) * lh);
     }
     this.own = own;
@@ -1062,44 +1325,109 @@ class Ecran {
     const c = Math.floor(x / this.cw), r = Math.floor(y / this.lh);
     for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
       const K = (r + dr) * this.cols + c + dc;
-      if (K >= 0 && K < this.own.length && this.own[K] >= 0) return this.plantes[this.own[K]];
+      if (c + dc >= 0 && c + dc < this.cols && K >= 0 && K < this.own.length && this.own[K] >= 0) return this.plantes[this.own[K]];
     }
     return null;
   }
 }
 
 /* ---------- Le jardin ---------- */
+const HAUT = 0.2;
 const jardinEcran = new Ecran($('#ecran'), {
   fs: w => w < 600 ? 6 : 8,
-  haut: 0.3,
-  duree: 1600,
+  haut: HAUT, duree: 1600, touffe: true,
   dims(e, p) {
     const px = (1.05 - p.prof * 0.45) * Math.min(Math.max(165, innerWidth * 0.22), 300);
     const cols = Math.round(px / e.cw);
     return [cols, Math.round(cols * e.cw * 1.3 / e.lh)];
   },
   fond(cols, rows) {
-    const t = [], herbe = "\\|/,;'`.w", hb = Math.max(4, Math.round(rows * 0.2));
+    const t = [], herbe = "\\|/,;'`.w", sol = Math.round(rows * (1 - HAUT - 0.1));
+    const P = (r, c, s, col) => t.push([r * cols + c, s, col]);
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
       const h = (c * 7 + r * 13 + ((c * r) % 5)) % 97;
-      if (r >= rows - hb) {
-        if (h % 3 === 0) t.push([r * cols + c, herbe[h % herbe.length], h % 2 ? '#1c5f2e' : '#164a25']);
-      } else if (r < rows * 0.45 && h < 3) t.push([r * cols + c, h ? '.' : '*', '#39424f']);
+      if (r >= sol) {
+        const k = (r - sol) / (rows - sol);
+        if (r === sol) { if (h % 2) P(r, c, h % 3 ? '_' : '.', '#244a2c'); }
+        else if (h % 100 < 22 + 50 * k) P(r, c, herbe[h % herbe.length], k > .5 ? (h % 2 ? '#22783a' : '#1c5f2e') : (h % 2 ? '#1a5229' : '#143d20'));
+      } else if (ambiance === 'nuit' && r < sol - 3 && h < 3) P(r, c, h ? '.' : '*', '#4a5466');
+      else if (ambiance === 'jour' && r < sol - 3 && h === 0 && r < rows * .5) P(r, c, '.', '#3e6a8c');
+    }
+    if (ambiance === 'jour') {
+      const sc = Math.round(cols * .82), sr = Math.max(4, Math.round(rows * .14)), R = Math.max(3, Math.round(rows * .06));
+      for (let r = -R * 2; r <= R * 2; r++) for (let c = -R * 4; c <= R * 4; c++) {
+        const d = Math.hypot(c / 2, r);
+        if (d <= R) P(sr + r, sc + c, d < R * .5 ? '@' : d < R * .8 ? '#' : 'o', d < R * .6 ? '#ffe27a' : '#ffc94a');
+        else if (d < R * 1.9 && Math.abs(Math.round(Math.atan2(r, c / 2) / (Math.PI / 6)) * (Math.PI / 6) - Math.atan2(r, c / 2)) < .07) P(sr + r, sc + c, '·', '#e8b84a');
+      }
+      for (const [fx, fy, l] of [[.12, .12, 9], [.42, .07, 12], [.6, .2, 7]]) {
+        const c0 = Math.round(cols * fx), r0 = Math.round(rows * fy), L = Math.round(l * cols / 120) + 4;
+        for (let i = 0; i < L; i++) { P(r0, c0 + i + 2, i % 2 ? '~' : '-', '#8fb3cc'); P(r0 + 1, c0 + i, i % 3 ? '~' : '=', '#a9c6da'); }
+      }
+    } else {
+      const mc = Math.round(cols * .84), mr = Math.max(3, Math.round(rows * .12)), R = Math.max(3, Math.round(rows * .07));
+      for (let r = -R; r <= R; r++) for (let c = -R * 2; c <= R * 2; c++) {
+        const d = Math.hypot(c / 2, r), d2 = Math.hypot(c / 2 - R * .55, r + R * .15);
+        if (d <= R && d2 > R * .78) P(mr + r, mc + c, d > R * .8 ? '(' : d2 < R * .95 ? ')' : '@', d > R * .8 ? '#bdb7a0' : '#f1ead0');
+      }
     }
     return t;
   },
 });
-jardinEcran.taille();
+
+// lucioles la nuit
+const lucioles = Array.from({length: 14}, () => ({x: Math.random(), y: hasard(.35, .85), p: Math.random() * 6, v: hasard(.4, 1)}));
+jardinEcran.avant.push((now, poser, e) => {
+  if (ambiance !== 'nuit' || CALME) return false;
+  for (const l of lucioles) {
+    const x = (l.x + Math.sin(now / 2600 * l.v + l.p) * .04 + 1) % 1, y = l.y + Math.sin(now / 1700 * l.v + l.p * 2) * .03;
+    const b = (Math.sin(now / 500 * l.v + l.p) + 1) / 2;
+    if (b > .25) poser(Math.round(x * e.cols), Math.round(y * e.rows), b > .7 ? '*' : '·', b > .7 ? '#f6f08a' : '#b8b24a');
+  }
+  return true;
+});
+// pluie
+const gouttes = [];
+jardinEcran.apres.push((now, poser, e) => {
+  if (etat.pluie && gouttes.length < e.cols * 0.9) for (let i = 0; i < 3; i++) gouttes.push({x: Math.random() * e.cols, y: -Math.random() * 8, v: hasard(.5, .9)});
+  if (!gouttes.length) return false;
+  const vx = e.vent ? .25 : .08;
+  for (let i = gouttes.length - 1; i >= 0; i--) {
+    const g = gouttes[i]; g.y += g.v; g.x += vx;
+    const sol = e.rows * (1 - HAUT * .5) + (i % 7) * 2;
+    if (g.y > sol) { poser(Math.round(g.x), Math.round(sol), '.', '#79c0ff'); gouttes.splice(i, 1); continue; }
+    poser(Math.round(g.x), Math.round(g.y), e.vent ? '/' : '|', '#4f86c6');
+  }
+  return true;
+});
+// automne : des pétales tombent des fleurs
+const feuilles = [];
+jardinEcran.apres.push((now, poser, e) => {
+  if (etat.automne && feuilles.length < 70 && Math.random() < .5) {
+    const p = choix(e.plantes.filter(q => q.g && now - q.t0 > 1800) || []);
+    if (p) for (let t = 0; t < 30; t++) {
+      const r = Math.floor(Math.random() * p.g.rows * .55), c = Math.floor(Math.random() * p.g.cols), k = r * p.g.cols + c;
+      if (p.g.ch[k]) { feuilles.push({x: p.c0 + c, y: p.r0 + r, vx: hasard(-.15, .15), v: hasard(.12, .3), ch: choix(['*', 'o', '.', '`', ',']), co: p.g.co[k], ph: Math.random() * 6}); break; }
+    }
+  }
+  if (!feuilles.length) return etat.automne;
+  for (let i = feuilles.length - 1; i >= 0; i--) {
+    const f = feuilles[i]; f.y += f.v; f.x += f.vx + Math.sin(now / 400 + f.ph) * .15 + (e.vent ? .2 : 0);
+    if (f.y > e.rows - 1) { feuilles.splice(i, 1); continue; }
+    poser(Math.round(f.x), Math.round(f.y), f.ch, f.co);
+  }
+  return true;
+});
 
 function compte() { vide.hidden = jardinEcran.plantes.length > 0; }
-function planter(f, v, x, delai) {
-  jardinEcran.ajouter(f, v ?? Math.floor(Math.random() * f.svg.length), (x ?? hasard(4, 96)) / 100, hasard(0, 1), (delai || 0) * 1000);
+function planter(f, v, x, delai, prof) {
+  jardinEcran.ajouter(f, v ?? Math.floor(Math.random() * f.svg.length), (x ?? hasard(4, 96)) / 100, prof ?? hasard(0, 1), (delai || 0) * 1000, etat.pluie ? .45 : 1);
   compte();
 }
 
 function montrerBulle(p, px, py) {
   const f = p.f;
-  if (montrerBulle.f === f) { montrerBulle.f = null; bulle.style.opacity = 0; executer('fiche("' + f.id + '")'); return; }
+  if (montrerBulle.f === f) { montrerBulle.f = null; bulle.style.opacity = 0; ouvrir(f, p.v); ecrire('<span class="f">Fleur</span>(' + str(f.nom) + ', ' + str(f.pays) + ')'); return; }
   bulle.innerHTML = '<span class="ok">' + esc(f.nom) + '</span> <span class="s">"' + esc(f.pays) + '"</span><br><span class="c"># toucher encore : fiche</span>';
   const w = $('#scene').clientWidth;
   bulle.style.left = Math.min(Math.max(px, 120), w - 120) + 'px';
@@ -1117,37 +1445,78 @@ $('#ecran').addEventListener('click', e => {
 
 function jardin(nb) {
   jardinEcran.vider();
-  const liste = [...filtre()].sort(() => Math.random() - .5);
+  const liste = melange(filtre());
   nb = nb || Math.max(5, Math.min(10, Math.round(innerWidth / 125)));
   for (let i = 0; i < nb; i++) planter(liste[i % liste.length], null, (i + hasard(.2, .8)) * 100 / nb, i * .18);
   compte();
   return nb;
 }
 
-function puces() {
-  $('#regions').innerHTML = '<span class="lbl">region(</span>' + ['Tout', ...REGIONS].map(r =>
-    `<button data-c='region("${esc(r)}")' aria-pressed="${r === region}">"${esc(r)}"</button>`).join('') + '<span class="lbl">)</span>';
+function mettreAmbiance(a, dire) {
+  ambiance = a; garder('jardin-ambiance', a);
+  $('#scene').classList.toggle('jour', a === 'jour');
+  presser('b-jour', a === 'jour'); presser('b-nuit', a === 'nuit');
+  jardinEcran.refondre();
+  if (dire) ecrire(a === 'jour' ? '<span class="c"># ☼ le soleil se lève sur le jardin</span>' : '<span class="c"># ☾ la nuit tombe, les lucioles s’allument</span>');
 }
 
-/* ---------- L'herbier : chaque carte se dessine quand elle apparaît ---------- */
+function puces() {
+  $('#regions').innerHTML = ['Tout', ...REGIONS].map(r =>
+    `<button data-c='region("${esc(r)}")' aria-pressed="${r === region}">"${esc(r)}"</button>`).join('');
+}
+
+/* ---------- Menu ---------- */
+function menu(on) {
+  on = on ?? !$('#menu').classList.contains('ouvert');
+  $('#menu').classList.toggle('ouvert', on); $('#voile').classList.toggle('ouvert', on);
+  $('#menu').setAttribute('aria-hidden', !on);
+  const rec = lire('jardin-quiz-record', 0);
+  $('#m-record').textContent = rec ? '# record : ' + rec : '';
+  if (on) $('#fermer-menu').focus();
+}
+$('#voile').onclick = () => menu(false);
+$('#fermer-menu').onclick = () => menu(false);
+let couleurChoisie = 'rose';
+$('#c-couleurs').innerHTML = Object.keys(COULEURS).map(k => {
+  const c = COULEURS[k], fond = c ? `hsl(${c[0]} ${c[1]}% ${c[2]}%)` : 'conic-gradient(red,orange,yellow,lime,cyan,blue,magenta,red)';
+  return `<button type="button" data-couleur="${k}" aria-label="${k}" aria-pressed="${k === couleurChoisie}" style="background:${fond}"></button>`;
+}).join('');
+$('#c-couleurs').onclick = e => { const b = e.target.closest('[data-couleur]'); if (!b) return; couleurChoisie = b.dataset.couleur; $$('#c-couleurs button').forEach(x => x.setAttribute('aria-pressed', x === b)); };
+$('#c-petales').oninput = e => { $('#c-nb').textContent = e.target.value; };
+$('#c-go').onclick = () => {
+  const nom = $('#c-nom').value.trim().replace(/"/g, '');
+  executer(`creer(couleur="${couleurChoisie}", petales=${$('#c-petales').value}, forme="${$('#c-forme').value}"${nom ? `, nom="${nom}"` : ''})`);
+  menu(false);
+};
+
+/* ---------- Panneaux ---------- */
+function panneau(id, on) { $('#' + id).classList.toggle('ouvert', on); if (on) $('#' + id + ' .fermer').focus(); }
+$$('.panneau').forEach(p => {
+  p.addEventListener('click', e => { if (e.target === p || e.target.closest('.fermer')) panneau(p.id, false); });
+});
+
+/* L'herbier : chaque carte se dessine quand elle apparaît */
 const optCarte = {fs: () => 5, duree: 1400, dims: e => [e.cols, e.rows]};
+let io = null;
 function grille() {
-  $('#grille').innerHTML = REGIONS.map(r =>
-    `<h3 class="region-titre"># ── ${esc(r)} ${'─'.repeat(24)}</h3>` + FLEURS.filter(f => f.region === r).map(f =>
+  const groupes = [...REGIONS, ...(creations.length ? ['Mes créations'] : [])];
+  $('#grille').innerHTML = groupes.map(r =>
+    `<h3 class="region-titre"># ── ${esc(r)} ${'─'.repeat(20)}</h3>` + tout().filter(f => f.region === r).map(f =>
       `<button class="carte" data-id="${esc(f.id)}"><canvas aria-hidden="true"></canvas><b>${esc(f.nom)}</b><span><span class="v">pays</span>=${str(f.pays)}</span></button>`).join('')
   ).join('');
-  const io = new IntersectionObserver(es => es.forEach(en => {
+  if (io) io.disconnect();
+  io = new IntersectionObserver(es => es.forEach(en => {
     if (!en.isIntersecting) return;
     io.unobserve(en.target);
-    const f = FLEURS.find(x => x.id === en.target.closest('.carte').dataset.id);
+    const f = tout().find(x => x.id === en.target.closest('.carte').dataset.id);
     const e = new Ecran(en.target, optCarte);
-    e.taille();
-    e.ajouter(f, 0, .5, 0, 0);
-  }), {rootMargin: '0px 0px -10% 0px'});
-  document.querySelectorAll('.carte canvas').forEach(c => io.observe(c));
+    e.taille(); e.ajouter(f, 0, .5, 0, 0);
+  }), {rootMargin: '0px 0px -5% 0px'});
+  $$('.carte canvas').forEach(c => io.observe(c));
 }
+$('#grille').onclick = e => { const c = e.target.closest('.carte'); if (c) { panneau('herbier', false); executer('fiche("' + c.dataset.id + '")'); } };
 
-/* ---------- La fiche ---------- */
+/* La fiche */
 const ficheEcran = new Ecran($('#f-img'), {fs: w => w < 320 ? 5 : 6, duree: 2200, dims: e => [e.cols, e.rows]});
 function ouvrir(f, v) {
   ficheF = f; ficheV = v ?? 0;
@@ -1161,31 +1530,75 @@ function ouvrir(f, v) {
     '  <span class="v">region</span>=' + str(f.region) + ',\n' +
     '  <span class="v">variante</span>=<span class="o">' + (ficheV + 1) + '</span>/<span class="o">' + f.svg.length + '</span>,\n)\n' +
     '<span class="c"># ' + esc(f.fait) + '</span>';
-  $('#fiche').classList.add('ouvert');
-  ficheEcran.taille();
-  ficheEcran.vider();
-  ficheEcran.ajouter(f, ficheV, .5, 0, 150);
-  $('#fermer').focus();
+  panneau('fiche', true);
+  ficheEcran.taille(); ficheEcran.vider(); ficheEcran.ajouter(f, ficheV, .5, 0, 150);
 }
-function fermer() { $('#fiche').classList.remove('ouvert'); }
+$('#f-autre').onclick = () => ouvrir(ficheF, (ficheV + 1) % ficheF.svg.length);
+$('#f-planter').onclick = () => { planter(ficheF, ficheV, null, 0); panneau('fiche', false); ecrire('<span class="ok">[OK]</span> ' + esc(ficheF.nom) + ' plantée'); $('#scene').scrollIntoView({behavior: 'smooth', block: 'center'}); };
+
+/* Le quiz */
+const quizEcran = new Ecran($('#q-img'), {fs: w => w < 320 ? 5 : 6, duree: 2600, dims: e => [e.cols, e.rows]});
+let quizF = null, serie = 0;
+function quizSortie(msg) {
+  const rec = lire('jardin-quiz-record', 0);
+  $('#q-sortie').innerHTML = '<span class="ok">&gt;&gt;&gt;</span> <span class="f">quiz</span>()\n<span class="c"># D’où vient cette fleur ?</span>\n' +
+    '<span class="v">serie</span>=<span class="o">' + serie + '</span>  <span class="v">record</span>=<span class="o">' + rec + '</span>' + (msg ? '\n' + msg : '');
+}
+function quiz() {
+  const pool = FLEURS.filter(f => f !== quizF);
+  quizF = choix(pool);
+  const autres = melange([...new Set(FLEURS.map(f => f.pays))].filter(p => p !== quizF.pays)).slice(0, 3);
+  $('#q-choix').innerHTML = melange([quizF.pays, ...autres]).map(p => `<button data-pays="${esc(p)}">"${esc(p)}"</button>`).join('');
+  quizSortie('');
+  panneau('quiz', true);
+  quizEcran.taille(); quizEcran.vider(); quizEcran.ajouter(quizF, Math.floor(Math.random() * quizF.svg.length), .5, 0, 150);
+}
+$('#q-choix').onclick = e => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  const bon = b.dataset.pays === quizF.pays;
+  $$('#q-choix button').forEach(x => { x.disabled = true; if (x.dataset.pays === quizF.pays) x.classList.add('bon'); });
+  if (bon) {
+    serie++;
+    if (serie > lire('jardin-quiz-record', 0)) garder('jardin-quiz-record', serie);
+    quizSortie('<span class="ok">[OK]</span> Bravo ! ' + esc(quizF.nom) + ' · ' + str(quizF.pays) + '\n<span class="c"># ' + esc(quizF.fait) + '</span>');
+  } else {
+    b.classList.add('faux'); serie = 0;
+    quizSortie('<span class="k">AssertionError</span>: c’était ' + str(quizF.pays) + ' · ' + esc(quizF.nom) + '\n<span class="c"># ' + esc(quizF.fait) + '</span>');
+  }
+};
+$('#q-suivante').onclick = quiz;
 
 /* ---------- Console ---------- */
 function ecrire(html) {
   const d = document.createElement('div');
   d.innerHTML = html;
   con.appendChild(d);
-  while (con.children.length > 120) con.firstElementChild.remove();
+  while (con.children.length > 150) con.firstElementChild.remove();
   con.scrollTop = con.scrollHeight;
 }
 function echo(c) {
   ecrire('<span class="ok">&gt;&gt;&gt;</span> ' + esc(c).replace(/^(\w+)/, '<span class="f">$1</span>').replace(/(&quot;[^&]*&quot;)/g, '<span class="s">$1</span>'));
 }
+function args(brut) {
+  const pos = [], kw = {};
+  const re = /(?:(\w+)\s*=\s*)?(?:"([^"]*)"|'([^']*)'|([^,\s][^,]*))/g;
+  let m;
+  while ((m = re.exec(brut))) {
+    const v = (m[2] ?? m[3] ?? m[4] ?? '').trim();
+    if (m[1]) kw[m[1]] = v; else if (v) pos.push(v);
+  }
+  return {pos, kw};
+}
+const trouver = a => {
+  const q = norm(a);
+  return tout().find(f => f.id === q) || tout().find(f => norm(f.nom).includes(q) || norm(f.pays).includes(q));
+};
 
 function tour() {
   const on = !tourId;
-  $('#b-tour').setAttribute('aria-pressed', on);
+  presser('b-tour', on);
   if (!on) { clearInterval(tourId); tourId = null; ecrire('<span class="c"># tour du monde arrêté</span>'); return; }
-  const liste = [...filtre()].sort(() => Math.random() - .5);
+  const liste = melange(filtre());
   let i = 0;
   jardinEcran.vider();
   const pas = () => {
@@ -1198,65 +1611,156 @@ function tour() {
   tourId = setInterval(pas, 2400);
 }
 
-const trouver = a => {
-  const q = norm(a);
-  return FLEURS.find(f => f.id === q) || FLEURS.find(f => norm(f.nom).includes(q) || norm(f.pays).includes(q));
-};
+function photo() {
+  try {
+    const src = $('#ecran'), c = document.createElement('canvas');
+    c.width = src.width; c.height = src.height;
+    const x = c.getContext('2d');
+    const g = x.createLinearGradient(0, 0, 0, c.height);
+    if (ambiance === 'jour') { g.addColorStop(0, '#0b2a4a'); g.addColorStop(.55, '#123f5c'); g.addColorStop(1, '#0f2a17'); }
+    else { g.addColorStop(0, '#010409'); g.addColorStop(1, '#0c2414'); }
+    x.fillStyle = g; x.fillRect(0, 0, c.width, c.height);
+    x.drawImage(src, 0, 0);
+    const k = c.width / src.clientWidth;
+    x.font = `${12 * k}px "JetBrains Mono", monospace`; x.fillStyle = '#3fb950';
+    x.fillText('$ jardin du monde', 10 * k, c.height - 12 * k);
+    const url = c.toDataURL('image/png'), bin = atob(url.split(',')[1]), u8 = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    const fichier = new File([u8], 'jardin-du-monde.png', {type: 'image/png'});
+    if (navigator.canShare && navigator.canShare({files: [fichier]})) {
+      navigator.share({files: [fichier], title: 'Jardin du monde'}).then(() => ecrire('<span class="ok">[OK]</span> photo partagée'), () => ecrire('<span class="c"># partage annulé</span>'));
+    } else {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([u8], {type: 'image/png'})); a.download = 'jardin-du-monde.png';
+      document.body.appendChild(a); a.click(); a.remove();
+      ecrire('<span class="ok">[OK]</span> jardin-du-monde.png enregistrée');
+    }
+  } catch (e) { ecrire('<span class="k">PermissionError</span>: photo impossible ici <span class="c"># essayez depuis le site</span>'); }
+}
+
+function sauver() {
+  const plantes = jardinEcran.plantes.map(p => ({id: p.f.id, v: p.v, x: +p.xf.toFixed(3), p: +p.prof.toFixed(3)}));
+  if (!garder('jardin-sauve', {plantes, quand: Date.now()})) return ecrire('<span class="k">OSError</span>: impossible de sauver sur cet appareil');
+  ecrire('<span class="ok">[OK]</span> jardin sauvé · <span class="o">' + plantes.length + '</span> fleurs <span class="c"># il reviendra à la prochaine ouverture</span>');
+}
+function restaurer() {
+  const s = lire('jardin-sauve', null);
+  if (!s || !Array.isArray(s.plantes) || !s.plantes.length) return false;
+  jardinEcran.vider();
+  s.plantes.forEach((q, i) => { const f = tout().find(x => x.id === q.id); if (f) jardinEcran.ajouter(f, q.v || 0, q.x, q.p, i * 120, 1); });
+  compte();
+  const d = new Date(s.quand || Date.now());
+  ecrire('<span class="c"># jardin restauré (sauvé le ' + d.toLocaleDateString('fr-FR') + ' à ' + d.toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'}) + ')</span>');
+  return true;
+}
 
 const COMMANDES = {
   aide() {
-    [['planter(n)', 'plante un jardin (n fleurs)'], ['hasard()', 'ajoute une fleur au hasard'], ['vent()', 'fait souffler le vent'],
-     ['tour()', 'tour du monde, une fleur après l’autre'], ['vider()', 'vide le jardin'], ['region("Asie")', 'Europe, Asie, Afrique, Amériques, Océanie, Tout'],
-     ['fiche("sakura")', 'ouvre la fiche d’une fleur (nom, id ou pays)'], ['liste()', 'toutes les fleurs'], ['effacer()', 'efface la console']]
-      .forEach(([c, d]) => ecrire('  <span class="f">' + esc(c).replace(/(&quot;.*&quot;)/, '<span class="s">$1</span>') + '</span>' + ' '.repeat(Math.max(1, 17 - c.length)) + '<span class="c"># ' + esc(d) + '</span>'));
+    [['planter(n)', 'plante un jardin (n fleurs)'], ['hasard()', 'ajoute une fleur au hasard'], ['bouquet("sakura", "lotus")', 'un bouquet de votre choix'],
+     ['vent()', 'fait souffler le vent'], ['jour() / nuit()', 'change l’ambiance'], ['pluie()', 'la pluie fait pousser plus vite'], ['automne()', 'les pétales tombent'],
+     ['tour()', 'tour du monde, une fleur après l’autre'], ['region("Asie")', 'Europe, Asie, Afrique, Amériques, Océanie, Tout'],
+     ['fiche("sakura")', 'la fiche d’une fleur'], ['quiz()', 'devinez le pays'], ['creer(couleur="bleu", petales=7)', 'inventez une fleur'],
+     ['sauver() / oublier()', 'garder le jardin sur l’appareil'], ['photo()', 'enregistre une image du jardin'],
+     ['herbier() / liste()', 'toutes les fleurs'], ['menu()', 'le menu'], ['vider() / effacer()', 'vide le jardin / la console']]
+      .forEach(([c, d]) => ecrire('  <span class="f">' + esc(c).replace(/(&quot;[^&]*&quot;)/g, '<span class="s">$1</span>') + '</span>\n      <span class="c"># ' + esc(d) + '</span>'));
   },
   planter(a) {
-    const n = parseInt(a);
+    const n = parseInt(args(a).pos[0] || args(a).kw.n);
     const k = jardin(n ? Math.max(1, Math.min(30, n)) : 0);
     ecrire('<span class="ok">[OK]</span> <span class="o">' + k + '</span> fleurs en construction' + (region !== 'Tout' ? ' · region=' + str(region) : ''));
   },
   hasard() { const f = choix(filtre()); planter(f, null, null, 0); ecrire('<span class="ok">[OK]</span> ' + esc(f.nom) + ' <span class="c">#</span> ' + str(f.pays)); },
+  bouquet(a) {
+    const {pos} = args(a);
+    let liste = pos.map(trouver).filter(Boolean);
+    const inconnus = pos.filter(x => !trouver(x));
+    if (inconnus.length) ecrire('<span class="k">KeyError</span>: ' + inconnus.map(str).join(', ') + ' <span class="c"># ignorées</span>');
+    if (!liste.length) liste = melange(filtre()).slice(0, 5);
+    jardinEcran.vider();
+    liste.slice(0, 12).forEach((f, i) => planter(f, null, 50 + (i - (liste.length - 1) / 2) * Math.min(9, 60 / liste.length) + hasard(-2, 2), i * .15, hasard(0, .25)));
+    ecrire('<span class="ok">[OK]</span> bouquet de <span class="o">' + Math.min(12, liste.length) + '</span> : ' + liste.slice(0, 12).map(f => esc(f.nom)).join(', '));
+  },
   vent() {
     jardinEcran.vent = !jardinEcran.vent;
     jardinEcran.lancer();
-    $('#b-vent').setAttribute('aria-pressed', jardinEcran.vent);
+    presser('b-vent', jardinEcran.vent);
     ecrire(jardinEcran.vent ? '<span class="c"># ~ ~ ~ le vent se lève</span>' : '<span class="c"># le vent tombe</span>');
+  },
+  jour() { mettreAmbiance('jour', true); },
+  nuit() { mettreAmbiance('nuit', true); },
+  pluie() {
+    etat.pluie = !etat.pluie; presser('b-pluie', etat.pluie); jardinEcran.lancer();
+    clearInterval(pluieId); pluieId = null;
+    if (etat.pluie) {
+      pluieId = setInterval(() => { if (jardinEcran.plantes.length < 14) planter(choix(filtre()), null, null, 0); }, 2600);
+      ecrire('<span class="c"># \' , \' , il pleut : les fleurs poussent deux fois plus vite</span>');
+    } else ecrire('<span class="c"># la pluie s’arrête</span>');
+  },
+  automne() {
+    etat.automne = !etat.automne; presser('b-automne', etat.automne); jardinEcran.lancer();
+    ecrire(etat.automne ? '<span class="c"># les pétales s’envolent</span>' : '<span class="c"># fin de l’automne</span>');
   },
   tour,
   vider() { jardinEcran.vider(); compte(); ecrire('<span class="v">None</span>'); },
   region(a) {
-    const r = ['Tout', ...REGIONS].find(x => norm(x) === norm(a || 'Tout'));
-    if (!r) return ecrire('<span class="k">ValueError</span>: région inconnue ' + str(a) + '. Choix : ' + ['Tout', ...REGIONS].map(str).join(', '));
-    region = r;
-    try { localStorage.setItem('jardin-region', region); } catch (e) {}
+    const v = args(a).pos[0] || 'Tout';
+    const r = ['Tout', ...REGIONS].find(x => norm(x) === norm(v));
+    if (!r) return ecrire('<span class="k">ValueError</span>: région inconnue ' + str(v) + '. Choix : ' + ['Tout', ...REGIONS].map(str).join(', '));
+    region = r; garder('jardin-region', region);
     puces();
-    COMMANDES.planter();
+    COMMANDES.planter('');
   },
   fiche(a) {
-    const f = a ? trouver(a) : choix(FLEURS);
-    if (!f) return ecrire('<span class="k">KeyError</span>: ' + str(a) + ' <span class="c"># essayez liste()</span>');
+    const v = args(a).pos[0];
+    const f = v ? trouver(v) : choix(FLEURS);
+    if (!f) return ecrire('<span class="k">KeyError</span>: ' + str(v) + ' <span class="c"># essayez liste()</span>');
     ouvrir(f);
     ecrire('<span class="f">Fleur</span>(' + str(f.nom) + ', ' + str(f.pays) + ')');
   },
+  quiz() { quiz(); ecrire('<span class="c"># quiz lancé · série en cours : ' + serie + '</span>'); },
+  creer(a) {
+    const {pos, kw} = args(a);
+    const couleur = norm(kw.couleur || pos[0] || choix(Object.keys(COULEURS))).replace(/\s+/g, '-');
+    if (!(couleur in COULEURS)) return ecrire('<span class="k">ValueError</span>: couleur ' + str(couleur) + '. Choix : ' + Object.keys(COULEURS).map(str).join(', '));
+    const petales = Math.max(3, Math.min(16, parseInt(kw.petales || pos[1]) || 6));
+    const forme = ['rond', 'pointu', 'encoche', 'fin'].includes(norm(kw.forme || '')) ? norm(kw.forme) : 'rond';
+    const nom = (kw.nom || pos[2] || 'Fleur ' + couleur).slice(0, 24);
+    const p = {id: 'creation-' + Date.now().toString(36), couleur, petales, forme, nom, graine: (Math.random() * 1e9) | 0};
+    const f = fleurCreee(p);
+    creations.push(f);
+    garder('jardin-creations', creations.map(c => c.p));
+    planter(f, 0, null, 0, hasard(0, .3));
+    grille();
+    ecrire('<span class="ok">[OK]</span> ' + esc(nom) + ' est née <span class="c"># elle est aussi dans l’herbier</span>');
+  },
+  sauver, photo,
+  oublier() {
+    try { localStorage.removeItem('jardin-sauve'); } catch (e) {}
+    ecrire('<span class="ok">[OK]</span> sauvegarde effacée <span class="c"># le jardin repartira de zéro</span>');
+  },
+  herbier() { grille(); panneau('herbier', true); ecrire('<span class="c"># herbier : ' + tout().length + ' fleurs</span>'); },
   liste() {
-    REGIONS.forEach(r => {
+    [...REGIONS, 'Mes créations'].forEach(r => {
+      const l = tout().filter(f => f.region === r); if (!l.length) return;
       ecrire('<span class="c"># ' + esc(r) + '</span>');
-      FLEURS.filter(f => f.region === r).forEach(f => ecrire('  ' + str(f.id) + ' '.repeat(Math.max(1, 15 - f.id.length)) + esc(f.nom) + ' <span class="c">·</span> ' + esc(f.pays)));
+      l.forEach(f => ecrire('  ' + str(f.id) + ' '.repeat(Math.max(1, 15 - f.id.length)) + esc(f.nom) + ' <span class="c">·</span> ' + esc(f.pays)));
     });
   },
+  menu() { menu(); },
   effacer() { con.innerHTML = ''; },
 };
-COMMANDES.help = COMMANDES.aide; COMMANDES.clear = COMMANDES.effacer;
+COMMANDES.help = COMMANDES.aide; COMMANDES.clear = COMMANDES.effacer; COMMANDES.créer = COMMANDES.creer;
 
 function executer(c) {
   c = c.trim(); if (!c) return;
+  const m = c.match(/^([A-Za-zéè_][\wéè]*)\s*(?:\(([\s\S]*)\))?$/);
+  if (m && m[1] === 'menu') return COMMANDES.menu();
   echo(c);
-  const m = c.match(/^([A-Za-z_]\w*)\s*(?:\((.*)\))?$/);
   if (!m) return ecrire('<span class="k">SyntaxError</span>: invalid syntax <span class="c"># essayez aide()</span>');
   const fn = COMMANDES[m[1]];
   if (!fn) return ecrire('<span class="k">NameError</span>: name ' + str(m[1]) + ' is not defined <span class="c"># essayez aide()</span>');
   if (m[2] === undefined) return ecrire('<span class="c">&lt;function ' + esc(m[1]) + '&gt; # ajoutez () pour l’appeler</span>');
-  fn((m[2] || '').trim().replace(/^["']|["']$/g, '').replace(/^n\s*=\s*/, ''));
+  fn(m[2] || '');
 }
 
 $('#invite').onsubmit = e => {
@@ -1270,31 +1774,32 @@ cmd.addEventListener('keydown', e => {
   if (e.key === 'ArrowDown') { hi = Math.min(histo.length, hi + 1); cmd.value = histo[hi] || ''; e.preventDefault(); }
 });
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-c]'); if (b) executer(b.dataset.c);
-  const c = e.target.closest('.carte'); if (c) executer('fiche("' + c.dataset.id + '")');
+  const b = e.target.closest('[data-c]'); if (!b) return;
+  const dansMenu = b.closest('#menu');
+  executer(b.dataset.c);
+  if (dansMenu && !/^menu/.test(b.dataset.c)) menu(false);
 });
-$('#fermer').onclick = fermer;
-$('#fiche').onclick = e => { if (e.target.id === 'fiche') fermer(); };
-$('#f-autre').onclick = () => ouvrir(ficheF, (ficheV + 1) % ficheF.svg.length);
-$('#f-planter').onclick = () => { planter(ficheF, ficheV, null, 0); fermer(); ecrire('<span class="ok">[OK]</span> ' + esc(ficheF.nom) + ' plantée'); $('#scene').scrollIntoView({behavior: 'smooth', block: 'center'}); };
-document.addEventListener('keydown', e => { if (e.key === 'Escape') fermer(); });
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  $$('.panneau.ouvert').forEach(p => panneau(p.id, false));
+  menu(false);
+});
 
-ecrire('<span class="c"># Jardin du monde · __NB__ fleurs prêtes à pousser</span>');
-puces(); grille();
-const routeFiche = () => { const m = location.hash.match(/^#fiche-([\w-]+)$/); const f = m && FLEURS.find(x => x.id === m[1]); if (f) ouvrir(f); };
+ecrire('<span class="c"># Jardin du monde · ' + FLEURS.length + ' fleurs prêtes à pousser · aide() pour les commandes</span>');
+puces();
+mettreAmbiance(ambiance, false);
+const routeFiche = () => { const m = location.hash.match(/^#fiche-([\w-]+)$/); const f = m && tout().find(x => x.id === m[1]); if (f) ouvrir(f); };
 addEventListener('hashchange', routeFiche);
-const demarrer = () => { jardinEcran.taille(); executer('planter()'); routeFiche(); };
+const demarrer = () => { jardinEcran.taille(); if (!restaurer()) executer('planter()'); routeFiche(); };
 (document.fonts ? document.fonts.ready : Promise.resolve()).then(demarrer, demarrer);
 
-const etat = $('#etat');
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   let rechargee = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (!rechargee && navigator.serviceWorker.controller) { rechargee = true; location.reload(); } });
-  navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(reg => { reg.update(); etat.textContent = '# [OK] hors ligne : la page est gardée sur cet appareil'; }).catch(() => {});
-} else if (location.protocol === 'file:') {
-  etat.textContent = '# [OK] ouvert depuis un fichier : tout marche déjà sans connexion';
+  navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(reg => reg.update()).catch(() => {});
 }
 }
+
 </script>
 </body>
 </html>
@@ -1360,6 +1865,9 @@ def construire(sortie, variantes, graine, bavard=True):
     js = json.dumps(donnees, ensure_ascii=False).replace("</", "<\\/")
     page = (PAGE.replace("__DONNEES__", js)
                 .replace("__REGIONS__", json.dumps(REGIONS, ensure_ascii=False))
+                .replace("__NBPAYS__", str(len({e["pays"] for e in CATALOGUE})))
+                .replace("__NBPAYS__", str(len({e["pays"] for e in CATALOGUE})))
+                .replace("__NBPAYS__", str(len({e["pays"] for e in CATALOGUE})))
                 .replace("__NB__", str(len(CATALOGUE))))
     with open(os.path.join(sortie, "index.html"), "w", encoding="utf-8") as fh:
         fh.write(page)
