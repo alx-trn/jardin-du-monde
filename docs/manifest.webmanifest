@@ -1,0 +1,24 @@
+{
+  "name": "Jardin du monde",
+  "short_name": "Jardin",
+  "description": "Des fleurs du monde entier, dessinées par un script Python.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0d1117",
+  "theme_color": "#0d1117",
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "icone-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

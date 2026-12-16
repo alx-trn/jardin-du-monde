@@ -1,0 +1,4 @@
+jardin/
+__pycache__/
+*.svg
+!docs/svg/*.svg
