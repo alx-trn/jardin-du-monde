@@ -1290,7 +1290,7 @@ const etat = $('#etat');
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   let rechargee = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (!rechargee && navigator.serviceWorker.controller) { rechargee = true; location.reload(); } });
-  navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(reg => { reg.update(); { etat.textContent = '# [OK] hors ligne : la page est gardée sur cet appareil'; }).catch(() => {});
+  navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(reg => { reg.update(); etat.textContent = '# [OK] hors ligne : la page est gardée sur cet appareil'; }).catch(() => {});
 } else if (location.protocol === 'file:') {
   etat.textContent = '# [OK] ouvert depuis un fichier : tout marche déjà sans connexion';
 }
